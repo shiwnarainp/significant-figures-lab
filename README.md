@@ -54,6 +54,6 @@ The **🧮 Calculator** button opens a calculator that stays on top of every mod
 
 ## Printing a completed lab
 
-The **Print lab report** button asks for the student's name, class/period, and teacher, then prints a cover page followed by every module with the student's answers. The cover page shows a module checklist, the mastery score by part, and a signature line. Choose **Save as PDF** as the printer to submit it online. A summary-only option prints just the cover page.
+The **PRINT** button asks for the student's name, class/period, and teacher, then prints a cover page followed by every module with the student's answers. The cover page shows a module checklist, the mastery score by part, and a signature line. Choose **Save as PDF** as the printer to submit it online. A summary-only option prints just the cover page.
 
 To publish for students: Settings → Pages → Deploy from a branch → main / (root).
