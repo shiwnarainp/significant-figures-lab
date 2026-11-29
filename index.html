@@ -324,7 +324,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
     <button class="btn ghost sm" id="calcBtn" aria-expanded="false" aria-controls="calcPanel">🧮 Calculator</button>
     <button class="btn ghost sm" id="printBtn" aria-expanded="false">PRINT</button>
     <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
-    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="readBtn" aria-pressed="false">Read aloud: off</button>
     <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
     <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
   </div>
@@ -791,7 +791,7 @@ const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],m6p:[m6
 const visMods=()=>MODS.filter(m=>m[0]!=='mx'||S.mode===45);
 function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m])=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${LBL[k]} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
  const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode===30?'30-min streamlined':'45-min plan'}</span>`}
-function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSynthesis.cancel()}catch(e){}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';if(k!==S.view){try{speechSynthesis.cancel()}catch(e){}}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
  const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
  const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
@@ -800,7 +800,7 @@ $('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.v
 $('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
 $('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
 if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
-$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+let readOn=false;try{readOn=localStorage.getItem('read-aloud')==='on'}catch(e){}const readNow=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};const applyRead=()=>{const b=$('#readBtn');b.textContent='Read aloud: '+(readOn?'on':'off');b.setAttribute('aria-pressed',String(readOn));b.setAttribute('aria-label','Read aloud is '+(readOn?'on':'off')+'. When on, each module’s introduction is read aloud.')};$('#readBtn').onclick=()=>{readOn=!readOn;try{localStorage.setItem('read-aloud',readOn?'on':'off')}catch(e){}applyRead();if(readOn)readNow();else{try{speechSynthesis.cancel()}catch(e){}}};applyRead();{const _show=show;show=function(k,keep){const pv=S.view;_show(k,keep);if(readOn&&S.view!==pv)setTimeout(readNow,60)}}
 const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
 $('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();show(S.view,true)};
 const hostTheme=document.documentElement.getAttribute('data-theme');
