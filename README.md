@@ -40,6 +40,10 @@ An interactive 30–45 minute lab for 10th-grade New York State Regents Chemistr
 - **Approaching:** hints are available on request only.
 - **Proficient:** no hints. Ambiguous whole-number answers such as "3500" must be written in scientific notation.
 
+## Calculator
+
+The **🧮 Calculator** button opens a calculator that stays on top of every module. Students can type an expression or use the keypad, with parentheses, negatives, scientific notation (EE) and **Ans**. It works like a real calculator: it shows up to 10 digits and drops trailing zeros (2.50 shows as 2.5), so students still have to apply the sig-fig rules themselves. **Ans** and the history list keep every digit, which helps students avoid rounding in the middle of a problem. The math uses exact decimals, so the calculator never shows floating-point errors.
+
 ## Other features
 
 - **Accessible highlighting:** significant digits have a solid fill and underline; nonsignificant zeros are dimmed with a dashed outline. Shape distinguishes them, not just color.

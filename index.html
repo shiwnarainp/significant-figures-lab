@@ -270,6 +270,18 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
 .cc.beyond{opacity:.35;text-decoration:line-through}
 .prem{background:var(--bg2);border-radius:8px;padding:8px 10px;margin-top:8px;display:grid;gap:2px}
 .sortrow .chips button{font-size:.8rem}
+.calcpanel{position:fixed;right:16px;bottom:16px;width:320px;max-height:calc(100vh - 32px);overflow:auto;z-index:40;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 18px 50px var(--shadow,rgba(0,0,0,.4));padding:12px;display:grid;gap:8px}
+.calcpanel>*{min-width:0}
+@media (max-width:560px){.calcpanel{left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);bottom:8px;max-height:70vh}.calcout{font-size:1.35rem}.ck{height:40px}}
+.calcin{font-family:var(--mono);font-size:1.05rem;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.calcout{font-family:var(--mono);font-size:1.7rem;font-weight:700;text-align:right;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:2.2em;overflow-x:auto;white-space:nowrap}
+.calcout.err{color:var(--no);font-size:1rem}
+.calckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ck{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:1.05rem;cursor:pointer}
+.ck:hover{border-color:var(--accent)}.ck.op{color:var(--accent)}.ck.eq{grid-column:span 2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.calchist{display:grid;gap:4px;max-height:150px;overflow:auto}
+.ch{display:flex;justify-content:space-between;gap:8px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-family:var(--mono);font-size:.82rem;color:var(--ink);cursor:pointer}
+.ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch b{white-space:nowrap}
 @media print{#printReport button.dg{display:inline-grid!important;place-items:center}#printReport .dg.is-sig{background:#ddd!important;color:#000!important}}
 #printReport{display:none}
 .prpanel{margin-top:14px;border:1px solid var(--accent);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
@@ -308,6 +320,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
     <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="calcBtn" aria-expanded="false" aria-controls="calcPanel">🧮 Calculator</button>
     <button class="btn ghost sm" id="printBtn" aria-expanded="false">Print lab report</button>
     <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
     <button class="btn ghost sm" id="readBtn">Read aloud</button>
@@ -712,6 +725,37 @@ function mxw(){const st=S.mx;$('#convIn').oninput=e=>{st.conv=e.target.value;sav
  $$('[data-xa]').forEach(i=>i.oninput=()=>{st.t[i.dataset.xa].ans=i.value;save()});
  $$('[data-xc]').forEach(b=>b.onclick=()=>{const x=XQ.find(q=>q.id===b.dataset.xc),s=st.t[x.id],r=grade(s.ans,D(x.ex),x.spec,{needSci:x.sci,strictAmb:true});if(r.ok){s.done=true;fbx[x.id]=[true,'✓ Correct!']}else fbx[x.id]=[false,r.msg];save();show('mx',true)})}
 
+
+/* ---------- calculator (exact decimals, shows the full display like a real calculator) ---------- */
+const CALC={hist:[],ans:null,expr:''};
+function normCalc(t){return String(t).toUpperCase().replace(/\s+/g,'').replace(/[×X·]10\^/g,'E').replace(/\*10\^/g,'E').replace(/[×X·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/EE/g,'E')}
+function calcEval(src,ans){const s=normCalc(src);let i=0;if(!s)throw 'empty';const lim=v=>v.s>60?dRound(v,60):v;
+ const num=()=>{const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/);if(!m)throw 'syntax';i+=m[0].length;return toDec(parseNum(m[1]+(m[2]?'e'+m[2].slice(1):'')))};
+ const atom=()=>{const c=s[i];if(c==='('){i++;const v=expr();if(s[i]!==')')throw 'syntax';i++;return v}if(c==='-'){i++;const v=atom();return {n:-v.n,s:v.s}}if(c==='+'){i++;return atom()}if(s.startsWith('ANS',i)){i+=3;if(!ans)throw 'noans';return ans}return num()};
+ const term=()=>{let v=atom();while(s[i]==='*'||s[i]==='/'||s[i]==='('||(s[i]&&s.startsWith('ANS',i))){const o=s[i]==='*'||s[i]==='/'?s[i++]:'*',r=atom();if(o==='/'){if(r.n===0n)throw 'div0';v=lim(dDiv(v,r))}else v=lim(dMul(v,r))}return v};
+ const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],r=term();v=o==='+'?dAdd(v,r):dSub(v,r)}return v};
+ const v=expr();if(i!==s.length)throw 'syntax';return v}
+function calcShow(v){if(v.n===0n)return '0';const r=roundSig(v,10).dec,e=msd(r),neg=r.n<0n;let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';
+ if(e>=10||e<=-6){const m=d[0]+(d.length>1?'.'+d.slice(1):'');return (neg?'−':'')+m+' × 10'+supStr(e)}
+ let s=dStr(r).replace('-','−');if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s}
+function calcPanelHTML(){return `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Calculator</h3><button class="btn ghost sm" id="calcClose" aria-label="Close calculator">✕</button></div>
+ <input id="calcIn" class="calcin" aria-label="Calculator expression. Type, then press Enter." placeholder="e.g. (12.5+3.42)/2.0" value="${esc(CALC.expr)}" autocomplete="off" spellcheck="false" inputmode="decimal">
+ <div class="calcout" id="calcOut" aria-live="polite">${CALC.hist.length?esc(CALC.hist[0].show):'0'}</div>
+ <div class="calckeys">${[['7'],['8'],['9'],['÷','/','divide'],['4'],['5'],['6'],['×','*','times'],['1'],['2'],['3'],['−','-','minus'],['0'],['.','.','decimal point'],['(−)','-','negative'],['+','+','plus'],['(','(','open parenthesis'],[')',')','close parenthesis'],['EE','E','times ten to the power'],['Ans','Ans','previous answer'],['C','C','clear'],['⌫','BK','backspace'],['=','=','equals']].map(([l,v,a])=>`<button type="button" class="ck ${l==='='?'eq':''} ${/[÷×−+]/.test(l)&&l.length===1?'op':''}" data-ck="${esc(v||l)}" aria-label="${a||l}">${l}</button>`).join('')}</div>
+ <div class="calchist">${CALC.hist.length?CALC.hist.map((h,i)=>`<button type="button" class="ch" data-ch="${i}" title="Insert this full value"><span>${esc(h.expr)}</span><b>= ${esc(h.show)}</b></button>`).join(''):'<p class="small muted" style="margin:0">Your calculations will be listed here.</p>'}</div>
+ <p class="small muted" style="margin:0">A calculator doesn’t know about significant figures: it drops trailing zeros (2.50 shows as 2.5) and shows extra digits. <b>You</b> decide the precision. <b>Ans</b> keeps every digit, so you don’t round intermediate values.</p>`}
+function calcRender(){const p=$('#calcPanel');if(!p||p.hidden)return;const f=document.activeElement&&document.activeElement.id==='calcIn';p.innerHTML=calcPanelHTML();calcWire();if(f){const i=$('#calcIn');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function calcDo(){const out=$('#calcOut');try{const v=calcEval(CALC.expr,CALC.ans);const show=calcShow(v);CALC.ans=v;CALC.hist.unshift({expr:CALC.expr.replace(/\*/g,'×').replace(/\//g,'÷'),show,full:(t=>t.includes('.')?t.replace(/0+$/,'').replace(/\.$/,''):t)(dStr(v.s>20?dRound(v,20):v))});CALC.hist=CALC.hist.slice(0,8);CALC.expr='';calcRender()}
+ catch(e){out.textContent=e==='div0'?'Error: cannot divide by zero':e==='noans'?'Error: no previous answer yet':e==='empty'?'0':'Error: check the expression';out.classList.add('err');setTimeout(()=>out.classList.remove('err'),900)}}
+function calcKey(k){const i=$('#calcIn');if(k==='=')return calcDo();if(k==='C'){CALC.expr='';calcRender();return}if(k==='BK'){CALC.expr=CALC.expr.slice(0,-1);calcRender();return}
+ if(k==='Ans'&&CALC.ans==null){$('#calcOut').textContent='Error: no previous answer yet';return}
+ if(/^[+\-*/]$/.test(k)&&CALC.expr===''&&CALC.ans!=null&&k!=='-')CALC.expr='Ans';CALC.expr+=k;calcRender()}
+function calcWire(){const i=$('#calcIn');i.oninput=()=>{CALC.expr=i.value};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();CALC.expr=i.value;calcDo()}else if(e.key==='Escape'){calcToggle(false)}};
+ $$('[data-ck]').forEach(b=>b.onclick=()=>calcKey(b.dataset.ck));$$('[data-ch]').forEach(b=>b.onclick=()=>{CALC.expr+=CALC.hist[+b.dataset.ch].full;calcRender();$('#calcIn').focus()});
+ $('#calcClose').onclick=()=>calcToggle(false)}
+function calcToggle(on){let p=$('#calcPanel');if(!p){p=document.createElement('div');p.id='calcPanel';p.className='calcpanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Calculator');p.hidden=true;document.body.appendChild(p)}
+ p.hidden=!on;$('#calcBtn').setAttribute('aria-expanded',String(on));if(on){p.innerHTML=calcPanelHTML();calcWire();$('#calcIn').focus()}else $('#calcBtn').focus()}
+$('#calcBtn').onclick=()=>{const p=$('#calcPanel');calcToggle(!p||p.hidden)};
 /* ---------- chrome ---------- */
 const MODS=[['m1','What are sig figs?','5'],['m2','Identify & count','9'],['m3','Rounding','7'],['m4','Add & subtract','6'],['m5','Multiply & divide','7'],['m6p','Mixed calculations','5'],['m6','Mastery challenge','6'],['mx','Scientific notation','+5 optional']];
 const LBL={m1:'Module 1',m2:'Module 2',m3:'Module 3',m4:'Module 4',m5:'Module 5',m6p:'Module 6A',m6:'Module 6B',mx:'Extension'};
@@ -724,7 +768,7 @@ function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSyn
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
  const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
  const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.tip').forEach(x=>x.remove())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tip').forEach(x=>x.remove());const cp=document.getElementById('calcPanel');if(cp&&!cp.hidden)calcToggle(false)}});
 $('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
 $('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
 $('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
