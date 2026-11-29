@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Significant Figures Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Significant Figures Lab: module rail on top; large digit buttons (significant = solid fill + underline, not significant = dashed outline + dimmed: shape, not only color); exact decimal arithmetic; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#fcd34d; --accent-ink:#2a1d00; --glow:rgba(252,211,77,.2); --water:rgba(125,211,252,.35); --pos:#ffb547; --neg:#c4a3ff; --dens:#d6dbe6;
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#9a5b00; --accent-ink:#ffffff; --glow:rgba(154,91,0,.14); --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#9a5b00; --accent-ink:#ffffff; --glow:rgba(154,91,0,.14); --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.fq>.btn,.fq>div>.btn{justify-self:start}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mbank{display:flex;flex-wrap:wrap;gap:8px}
+.mbank button{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:grab;font-family:var(--display);font-weight:900;font-size:1.2rem;line-height:1}
+.mbank button small{font-family:var(--mono);font-size:.6rem;font-weight:500;color:var(--muted)}
+.mbank button:hover{border-color:var(--accent)}
+svg.big .atm{cursor:grab} svg.big .bh{cursor:pointer}
+svg.big .atm:focus,svg.big .bh:focus{outline:none} svg.big .atm:focus .fr,svg.big .bh:focus .fr{stroke:var(--accent);stroke-width:3}
+.alist{display:grid;gap:4px;font-size:.88rem}
+.alist div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2)}
+.alist .ok{color:var(--ok)} .alist .under{color:var(--cat)} .alist .over{color:var(--no)}
+.sortrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--bg2)}
+.sortrow.ok{outline:2px solid var(--ok)} .sortrow.no{outline:2px solid var(--no)}
+.mpbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.mpbar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.mpbar .tr i{display:block;height:100%;border-radius:7px}
+.optsvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.optsvg label{border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;cursor:pointer;background:var(--panel2)}
+.optsvg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.optsvg svg{width:100%;max-width:170px;height:auto}
+.enb{background:color-mix(in srgb,var(--accent) calc(var(--enx) * 60%),var(--panel2))}
+.tok{border:2px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-weight:700;font-size:1.15rem;cursor:grab}
+.tok[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus circle{stroke:var(--accent);stroke-width:4}
+@keyframes shift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@media print{.tools,.rail,.progress,.goals,#aSubmit,#retry,#printB{display:none!important}}
+.digits{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;margin:4px 0}
+.dg{min-width:44px;height:58px;border:2px solid var(--line);background:var(--panel2);border-radius:10px;font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--ink);cursor:pointer;position:relative;line-height:1}
+.dg.sign{border:0;background:none;display:inline-grid;place-items:center;cursor:default}
+.dg[aria-pressed="true"]{border-color:var(--accent);background:var(--glow);box-shadow:0 0 0 3px var(--glow)}
+.dg.is-sig{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.dg.is-not{opacity:.45;border-style:dashed;background:transparent}
+.dg:disabled{cursor:default}
+.dg.m-first{outline:3px solid var(--ok);outline-offset:2px}
+.dg.m-kept{background:var(--glow)}
+.dg.m-last{background:var(--accent);color:var(--accent-ink);border:3px solid var(--ink)}
+.dg.m-next{border:3px dashed var(--pos);background:var(--warn-soft)}
+.dg.m-last::after{content:"last kept";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink);opacity:.9}
+.dg.m-next::after{content:"decider";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink)}
+.dtask{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;margin-top:8px}
+.dtask.done{border-color:var(--ok)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.bignum{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.06em;margin-right:24px}
+.ambz{display:inline-block;border:2px dashed var(--muted);border-radius:6px;padding:0 3px;margin:0 1px;opacity:.75}
+.steplist{margin:14px 0 0;padding-left:22px;display:grid;gap:4px}
+.upbadge{display:inline-block;background:var(--ok);color:var(--particle-edge);font-weight:900;border-radius:6px;padding:0 6px}
+.okcard{border-color:var(--ok)!important}
+.cols{font-family:var(--mono);font-size:1.35rem;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-grid;gap:2px;justify-self:start}
+.crow{display:flex}.crow.res{border-top:2px solid var(--ink);margin-top:4px;padding-top:4px}
+.cop{width:1.4em;color:var(--muted)}
+.cc{width:.9em;text-align:center}.cc.dot{width:.5em}
+.cc.hit{background:var(--accent);color:var(--accent-ink);border-radius:4px}
+.cc.beyond{opacity:.35;text-decoration:line-through}
+.prem{background:var(--bg2);border-radius:8px;padding:8px 10px;margin-top:8px;display:grid;gap:2px}
+.sortrow .chips button{font-size:.8rem}
+@media print{#printReport button.dg{display:inline-grid!important;place-items:center}#printReport .dg.is-sig{background:#ddd!important;color:#000!important}}
+#printReport{display:none}
+.prpanel{margin-top:14px;border:1px solid var(--accent);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+@media print{
+ body.printing>*{display:none!important}
+ body.printing>#printReport{display:block!important}
+ body.printing{background:#fff!important;padding:0!important;font-size:10.5pt}
+ #printReport{color:#111}
+ #printReport button,#printReport input[type=range],#printReport [data-hint]{display:none!important}
+ #printReport button.term{display:inline!important;color:inherit;text-decoration:none;padding:0;border:0;background:none}
+ #printReport .chips button[aria-pressed="true"],#printReport .tchips button[aria-current="true"]{display:inline-flex!important;border:1px solid #333!important;box-shadow:none!important}
+ #printReport .pr-mod{break-before:page}
+ #printReport .card,#printReport .stage{background:#fff!important;border:1px solid #bbb!important;box-shadow:none!important}
+ #printReport .fq,#printReport fieldset,#printReport .ro,#printReport svg,#printReport .pr-fig,#printReport table,#printReport .note{break-inside:avoid}
+ #printReport .wide,#printReport .grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+ #printReport svg.big{max-height:300px}
+ #printReport textarea{border:1px solid #888;min-height:0;height:auto;white-space:pre-wrap}
+ #printReport .pr-cover h1{font-size:22pt;margin:4px 0 10px}
+ #printReport .pr-tag{font-family:var(--mono);font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:6px}
+ #printReport table.pr-info,#printReport table.pr-status{width:100%;border-collapse:collapse;margin:8px 0}
+ #printReport table.pr-info th,#printReport table.pr-info td,#printReport table.pr-status th,#printReport table.pr-status td{border:1px solid #999;padding:5px 8px;text-align:left}
+ #printReport table.pr-info td{min-width:140px}
+ #printReport .pr-rep{white-space:pre-wrap;font-family:var(--mono);font-size:9pt;border:1px solid #999;padding:8px;border-radius:6px}
+ #printReport .pr-sign{margin-top:24px}
+ #printReport .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #printReport .pr-fig{margin:0;border:1px solid #bbb;border-radius:6px;padding:6px;display:grid;gap:4px;justify-items:center}
+ #printReport .pr-fig svg{max-width:100%;max-height:150px}
+ @page{margin:12mm}
+}
+</style>
+
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Measurement &amp; math · Interactive lab</p><h1>Significant Figures Lab</h1>
+    <p class="sub">Count, calculate, and round!</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="printBtn" aria-expanded="false">Print lab report</button>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How do significant figures communicate the precision of measurements and calculated results?</p>
+    <p><b>Today I will</b> identify significant figures and apply rounding rules to chemistry measurements and calculations. <b>So I can</b> report numerical answers that accurately reflect the precision of the measurements used.</p>
+    <div><b>I am successful when I can:</b><ol><li>Explain what significant figures represent.</li><li>Identify significant digits in a measurement.</li><li>Determine whether zeros are significant.</li><li>Count the number of significant figures in a number.</li><li>Round numbers to a specified number of significant figures.</li><li>Round numbers to a specified decimal place.</li><li>Apply the correct precision rule for addition and subtraction.</li><li>Apply the correct significant-figure rule for multiplication and division.</li><li>Distinguish between significant figures and decimal places.</li><li>Solve multistep calculations without prematurely rounding.</li><li>Express answers in scientific notation when needed to show precision.</li><li>Explain why calculated answers should not imply more precision than the measurements justify.</li></ol></div>
+    <p class="small muted">NYS Chemistry laboratory measurement skills · Practices: analyzing and interpreting data, using mathematics and computational thinking. Rounding convention used throughout: a dropped first digit of 5–9 rounds up.</p></div></details>
+  <div class="prpanel" id="prPanel" hidden></div>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+
+/* ---------- state ---------- */
+const KEY='sig-figs-lab-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,
+ m1:{q:{},expl:'',div:{},read:{},rdOK:{},eye:null},
+ m2:{sel:{},cnt:{},done:{},amb:null,ambSci:{}},
+ m3:{num:'4.567',k:3,step:9,t:{}},
+ m4:{t:{}},m5:{t:{}},
+ m6p:{dec:{},decChk:false,g:{},prem:false,t:{}},
+ m6:{a:{},sub:false,res:null,first:null},
+ mx:{t:{},conv:'4500'},name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+const mcOK=(q,st,k)=>st[k]!=null&&q.o[st[k]][1];
+
+/* ---------- exact decimal engine (BigInt; no binary floating point) ---------- */
+const SUPN={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+const normIn=t=>String(t==null?'':t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>SUPN[c]).replace(/[\s,]+/g,'').replace(/[−–]/g,'-').replace(/[×xX*·]/g,'x');
+function parseNum(t){const s=normIn(t);if(!s)return null;const m=s.match(/^([+-]?)(\d*\.?\d*)(?:(?:x10\^?|[eE])([+-]?\d+))?$/);if(!m||!/\d/.test(m[2]))return null;return {neg:m[1]==='-',mant:m[2],exp:m[3]!=null?parseInt(m[3],10):0,sci:m[3]!=null}}
+function toDec(p){let [ip,fp='']=p.mant.split('.');ip=ip||'0';let digits=(ip+fp).replace(/^0+(?=\d)/,'');let s=fp.length-p.exp,n=BigInt(digits||'0');if(s<0){n*=10n**BigInt(-s);s=0}return {n:p.neg?-n:n,s}}
+const D=t=>{const p=parseNum(t);return p?toDec(p):null};
+const P10=k=>10n**BigInt(k);
+function align(a,b){const s=Math.max(a.s,b.s);return [a.n*P10(s-a.s),b.n*P10(s-b.s),s]}
+const dAdd=(a,b)=>{const [x,y,s]=align(a,b);return {n:x+y,s}},dSub=(a,b)=>{const [x,y,s]=align(a,b);return {n:x-y,s}},dMul=(a,b)=>({n:a.n*b.n,s:a.s+b.s});
+const dDiv=(a,b)=>({n:(a.n*P10(b.s+40))/(b.n*P10(a.s)),s:40});
+const dEq=(a,b)=>{const [x,y]=align(a,b);return x===y};
+const dAbs=a=>({n:a.n<0n?-a.n:a.n,s:a.s});
+function dRound(a,place){if(place>=a.s)return {n:a.n*P10(place-a.s),s:place};const f=P10(a.s-place);let q=a.n/f;const r=a.n%f,ar=r<0n?-r:r;if(ar*2n>=f)q+=a.n<0n?-1n:1n;return place>=0?{n:q,s:place}:{n:q*P10(-place),s:0}}
+function msd(a){const d=(a.n<0n?-a.n:a.n).toString();return d.length-1-a.s}
+function roundSig(a,k){if(a.n===0n)return {dec:{n:0n,s:Math.max(0,k-1)},place:Math.max(0,k-1)};let place=k-1-msd(a),r=dRound(a,place);if(r.n!==0n&&msd(r)>msd(a)){place-=1;r=dRound(r,place)}return {dec:r,place}}
+function dStr(a){const neg=a.n<0n;let d=(neg?-a.n:a.n).toString();if(a.s>0){d=d.padStart(a.s+1,'0');d=d.slice(0,-a.s)+'.'+d.slice(-a.s)}return (neg?'-':'')+d}
+const SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const supStr=n=>String(n).split('').map(c=>SUPS[c]).join('');
+function sciStr(a,k){const r=roundSig(a,k).dec,neg=r.n<0n,e=r.n===0n?0:msd(r);let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';d=d.padEnd(k,'0').slice(0,k);return (neg?'−':'')+d[0]+(k>1?'.'+d.slice(1):'')+' × 10'+supStr(e)}
+/* best display of a value rounded to k sig figs (scientific notation when trailing zeros would be ambiguous) */
+function fmtSig(a,k){const {dec,place}=roundSig(a,k);if(place>0)return dStr(dec).replace('-','−');const s=dStr(dec);if(place===0&&!/0$/.test(s.replace('-','')))return s.replace('-','−');return sciStr(a,k)}
+const fmtPlace=(a,place)=>dStr(dRound(a,place)).replace('-','−');
+/* significant figures of a typed number */
+function sigOf(t){const p=parseNum(t);if(!p)return null;const m=p.mant,hasDot=m.includes('.'),ds=m.replace('.',''),first=ds.search(/[1-9]/),fp=(m.split('.')[1]||'');
+ const dp=fp.length-p.exp;if(first<0){const c=Math.max(1,fp.length);return {min:c,max:c,amb:false,dp,sci:p.sci,p}}
+ let last=ds.length-1;if(!hasDot)while(last>first&&ds[last]==='0')last--;const min=last-first+1,max=hasDot?min:ds.length-first;return {min,max,amb:max>min,dp,sci:p.sci,p}}
+const PLACE={'-2':'hundreds place','-1':'tens place','0':'ones place','1':'tenths place','2':'hundredths place','3':'thousandths place','4':'ten-thousandths place'};
+const placeName=p=>PLACE[p]||(p+' decimal places');
+const sfWord=n=>n+' significant figure'+(n===1?'':'s');
+/* grade a typed answer. spec: {sig:k} | {dp:place} ; exact = unrounded true value (Dec) */
+function grade(input,exact,spec,opt={}){const si=sigOf(input);if(!si)return {ok:false,kind:'format',msg:'Enter a number such as 4.57, 0.0068, or 3.5 × 10³ (you can type 3.5x10^3).'};
+ const v=toDec(si.p),target=spec.sig!=null?roundSig(exact,spec.sig).dec:dRound(exact,spec.dp),best=spec.sig!=null?fmtSig(exact,spec.sig):fmtPlace(exact,spec.dp);
+ const valOK=dEq(v,target),precOK=spec.sig!=null?(si.min<=spec.sig&&spec.sig<=si.max):(si.dp===spec.dp);
+ if(opt.needSci===true&&!si.sci)return {ok:false,kind:'form',msg:'Write this answer in scientific notation (for example 4.5 × 10³).'};
+ if(opt.needSci===false&&si.sci)return {ok:false,kind:'form',msg:'Write this answer in standard (ordinary) form, not scientific notation.'};
+ if(valOK&&precOK){if(si.amb&&spec.sig!=null&&(S.level===4||opt.strictAmb))return {ok:false,kind:'precision',msg:`${input} is ambiguous: its trailing zeros may or may not be significant. Write ${best} to show exactly ${sfWord(spec.sig)}.`};
+  return {ok:true,amb:si.amb&&spec.sig!=null,best,msg:si.amb&&spec.sig!=null?`Correct value. Tip: ${best} shows the precision without ambiguous zeros.`:''}}
+ const desc=si.amb?`${si.min}–${si.max} significant figures (ambiguous)`:sfWord(si.min);
+ const precMsg=spec.sig!=null?`Right digits, wrong precision: your answer has ${desc}, but it needs ${sfWord(spec.sig)}.${opt.why?' '+opt.why:''}`:`Right digits, wrong precision: your answer goes to the ${placeName(si.dp)}, but it must be rounded to the ${placeName(spec.dp)}.${opt.why?' '+opt.why:''}`;
+ if(valOK)return {ok:false,kind:'precision',msg:precMsg+(spec.sig!=null&&si.max<spec.sig?' Don’t drop zeros that show precision.':'')};
+ const extra=spec.sig!=null?si.min-spec.sig:si.dp-spec.dp;
+ if(dEq(v,exact)||(extra>=3&&si.dp>=0&&dEq(v,dRound(exact,si.dp))))return {ok:false,kind:'unrounded',msg:'That is the full calculator display. Round it to show only the precision the measurements justify.'};
+ const own=spec.sig!=null?(si.min===si.max?roundSig(exact,si.min).dec:null):(si.dp>=0?dRound(exact,si.dp):null);
+ if(own&&dEq(v,own))return {ok:false,kind:'precision',msg:precMsg};
+ return {ok:false,kind:'value',msg:opt.valueMsg||'The number itself is off. Recheck the arithmetic or the rounding (a discarded 5–9 rounds the last kept digit up).'}}
+/* per-character classification for the digit highlighter */
+function charKinds(str){const ch=[...str],dig=ch.map((c,i)=>/\d/.test(c)?i:-1).filter(i=>i>=0),hasDot=str.includes('.'),first=dig.find(i=>ch[i]!=='0');
+ let last=hasDot?dig[dig.length-1]:[...dig].reverse().find(i=>ch[i]!=='0');
+ return ch.map((c,i)=>{let k;if(c==='.')k='dot';else if(c==='-'||c==='−')k='sign';else if(first==null||i<first)k='lead';else if(i>last)k='amb';else if(c!=='0')k='nz';else k=dig.some(j=>j>i&&ch[j]!=='0')?'captive':'trail';return {c,k,sig:k==='nz'||k==='captive'||k==='trail'}})}
+const WHY={lead:'Leading zeros (before the first nonzero digit) are placeholders that locate the decimal point. They are not significant.',captive:'Zeros between nonzero digits (captive zeros) are always significant.',trail:'A trailing zero after a decimal point was recorded on purpose, so it is significant.',amb:'Trailing zeros in a whole number with no decimal point are ambiguous: they may or may not have been measured.',dot:'The decimal point is not a digit. Only digits can be significant.',nz:'All nonzero digits are significant.'};
+
+/* ---------- glossary ---------- */
+const GL=[['significant figures','The meaningful digits in a measurement: all the digits known for certain plus one estimated digit. They communicate precision.','12.34 cm → 4 significant figures'],
+ ['precision','How finely a measurement is made (how many decimal places or digits it can justify). A mm ruler gives more precise readings than a cm ruler.','12.34 cm is more precise than 12.3 cm'],
+ ['estimated digit','The last digit of an analog reading, judged between the smallest marks.','36.4 mL: the 4 is estimated'],
+ ['leading zero','A zero before the first nonzero digit. It only locates the decimal point; not significant.','0.00<b>45</b> → 2'],
+ ['captive zero','A zero between nonzero digits. Always significant.','1<b>00</b>2 → 4'],
+ ['trailing zero','A zero at the end of a number. Significant if there is a decimal point; ambiguous in a whole number without one.','4.5<b>0</b> → 3 · 1500 → ?'],
+ ['rounding','Dropping digits: if the first discarded digit is 5–9, add one to the last kept digit; if 0–4, leave it.','4.567 → 4.57'],
+ ['decimal place','The position of a digit after the decimal point (tenths, hundredths, …). Addition and subtraction answers are rounded to a decimal place.','12.34 + 5.6 → tenths'],
+ ['scientific notation','A number written as a coefficient times a power of 10. It shows precision unambiguously.','1.50 × 10³ → 3 significant figures'],
+ ['exact number','A counted quantity or defined value (3 beakers, 100 cm = 1 m). It has unlimited significant figures and never limits an answer.','×100 in percent error is exact'],
+ ['meniscus','The curved surface of a liquid in a cylinder. Read the bottom of the curve at eye level.','read the bottom'],
+ ['least precise measurement','For + and −, the value with the fewest decimal places; for × and ÷, the value with the fewest significant figures.','5.6 (tenths) · 4.5 (2 s.f.)']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div class="eq">${g[2]}</div></div>`;
+ $$('[data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+
+/* shared: digit buttons */
+function digitRow(id,num,sel,opts={}){const ks=charKinds(num);return `<div class="digits" role="group" aria-label="Digits of ${num}">${ks.map((d,i)=>{const on=sel.includes(i),cls=['dg'];if(opts.reveal){cls.push(d.sig?'is-sig':'is-not')}
+ if(opts.mark&&opts.mark[i])cls.push(opts.mark[i]);return d.k==='sign'?`<span class="dg sign">−</span>`:`<button class="${cls.join(' ')}" data-dg="${id}" data-i="${i}" data-key="${id}-${i}" aria-pressed="${on}" ${opts.lock?'disabled':''} aria-label="${d.c==='.'?'decimal point':'digit '+d.c}, position ${i+1}${on?', selected':''}">${d.c}</button>`}).join('')}</div>`}
+function selFeedback(num,sel){const ks=charKinds(num);for(let i=0;i<ks.length;i++){const d=ks[i];if(sel.includes(i)&&!d.sig)return {i,msg:(d.k==='dot'?'':`The ${d.c==='0'?'zero':'digit'} at position ${i+1} is not significant. `)+WHY[d.k]}}for(let i=0;i<ks.length;i++){const d=ks[i],on=sel.includes(i);if(!on&&d.sig)return {i,msg:d.k==='nz'?`You missed a nonzero digit (position ${i+1}). `+WHY.nz:d.k==='captive'?`You missed a zero at position ${i+1}. `+WHY.captive:`You missed the zero at position ${i+1}. The final zero is significant because it appears after the decimal point in a measured value.`}}return null}
+
+/* ---------- Module 1: what are significant figures? ---------- */
+const M1Q={pr:{q:'Student A (cm ruler) reports 12.3 cm. Student B (mm ruler) reports 12.34 cm. Which measurement communicates greater precision?',o:[['12.34 cm: the mm ruler lets Student B estimate to the hundredths place',1,'Smaller markings allow one more reliable digit, so 12.34 cm (4 significant figures) is more precise.'],['12.3 cm: shorter numbers are more precise',0,'Fewer digits means less precision, not more.'],['They are equally precise',0,'They are reported to different decimal places, so their precision differs.']]},
+ eye:{q:'How should you read the volume in a graduated cylinder?',o:[['At eye level, at the bottom of the curved meniscus',1,'Reading from above or below shifts the apparent level (parallax).'],['At the top edge of the liquid where it touches the glass',0,'For water, read the bottom of the curve.'],['From above, looking down into the cylinder',0,'Looking from above makes the reading too high or low.']]}};
+const CYL=[{id:'c1',lo:30,hi:40,minor:1,label:2,val:36.4,dp:1,rng:[36.3,36.5],divs:['10 mL','1 mL','0.1 mL'],div:'1 mL',name:'50-mL graduated cylinder (zoomed near the liquid level)'},
+ {id:'c2',lo:7,hi:8,minor:.1,label:.2,val:7.46,dp:2,rng:[7.44,7.48],divs:['1 mL','0.1 mL','0.01 mL'],div:'0.1 mL',name:'10-mL graduated cylinder (zoomed near the liquid level)'}];
+const m1Done=()=>mcOK(M1Q.pr,S.m1.q,'pr')&&mcOK(M1Q.eye,S.m1.q,'eye')&&CYL.every(c=>S.m1.rdOK[c.id]);
+function rulerSVG(){const x0=40,sc=40,obj=12.34;let s=`<rect x="${x0}" y="22" width="${f1(obj*sc)}" height="22" rx="4" fill="var(--pos)" opacity=".75"/><text x="${x0+obj*sc/2}" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--particle-edge)">object</text>`;
+ const ruler=(y,mm,label,read)=>{let r=`<rect x="${x0-10}" y="${y}" width="${15*sc+20}" height="44" rx="4" fill="var(--panel2)" stroke="var(--line)"/>`;for(let c=0;c<=15;c++){r+=`<line x1="${x0+c*sc}" y1="${y}" x2="${x0+c*sc}" y2="${y+18}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x0+c*sc}" y="${y+32}" text-anchor="middle" font-size="11" fill="var(--ink)">${c}</text>`;if(mm&&c<15)for(let m=1;m<10;m++)r+=`<line x1="${f1(x0+(c+m/10)*sc)}" y1="${y}" x2="${f1(x0+(c+m/10)*sc)}" y2="${y+(m===5?12:8)}" stroke="var(--ink)" stroke-width=".8"/>`}
+  return r+`<text x="${x0-12}" y="${y+60}" font-size="12" font-weight="700" fill="var(--ink)">${label}: reads ${read}</text>`};
+ s+=ruler(52,false,'Student A · centimeter ruler','12.3 cm')+ruler(128,true,'Student B · millimeter ruler','12.34 cm');s+=`<line x1="${x0+obj*sc}" y1="18" x2="${x0+obj*sc}" y2="180" stroke="var(--accent)" stroke-dasharray="4 3"/>`;
+ return `<svg viewBox="0 0 680 200" style="width:100%;height:auto" role="img" aria-label="An object about 12.34 cm long measured with a centimeter ruler (reading 12.3 cm) and a millimeter ruler (reading 12.34 cm)">${s}</svg>`}
+function cylSVG(c){const top=20,bot=300,Y=v=>top+(c.hi-v)/(c.hi-c.lo)*(bot-top),x1=80,x2=200;let s=`<rect x="${x1}" y="${top-10}" width="${x2-x1}" height="${bot-top+20}" fill="var(--glassfill,rgba(150,190,255,.07))" stroke="var(--muted)" stroke-width="2"/>`;
+ const ym=Y(c.val);s+=`<path d="M${x1},${f1(ym-9)} Q${(x1+x2)/2},${f1(ym+9)} ${x2},${f1(ym-9)} L${x2},${bot+10} L${x1},${bot+10} Z" fill="var(--water)"/>`;
+ const n=Math.round((c.hi-c.lo)/c.minor);for(let i=0;i<=n;i++){const v=c.lo+i*c.minor,y=Y(v),lab=Math.abs((v-c.lo)/c.label-Math.round((v-c.lo)/c.label))<1e-6;s+=`<line x1="${x1}" y1="${f1(y)}" x2="${x1+(lab?40:24)}" y2="${f1(y)}" stroke="var(--ink)" stroke-width="${lab?1.6:1}"/>`;if(lab)s+=`<text x="${x1-8}" y="${f1(y+4)}" text-anchor="end" font-size="13" fill="var(--ink)">${(+v.toFixed(2)).toString()}</text>`}
+ s+=`<line x1="${x2+8}" y1="${f1(ym)}" x2="${x2+60}" y2="${f1(ym)}" stroke="var(--accent)" stroke-dasharray="4 3"/><text x="${x2+64}" y="${f1(ym+4)}" font-size="12" fill="var(--accent)">eye level</text><text x="${(x1+x2)/2}" y="${bot+28}" text-anchor="middle" font-size="12" fill="var(--muted)">mL</text>`;
+ return `<svg viewBox="0 0 330 340" style="width:100%;max-width:320px;height:auto" role="img" aria-label="${c.name}: the bottom of the meniscus is between two marks">${s}</svg>`}
+function m1(){const st=S.m1;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 1 · 5 min</p><h2>What are significant figures?</h2><p>${T('significant figures','Significant figures')} are the meaningful digits in a measured value: the digits known for certain plus one estimated digit. They communicate ${T('precision')}. The precision you can justify depends on the instrument.</p></div></div>
+ <div class="wide"><div class="card"><h3>Two students, two rulers</h3><div class="stage">${rulerSVG()}</div>${mcHTML('pr',M1Q.pr,st.q)}
+  <label class="fld">Explain why${starter('“The measurement 12.34 cm is more precise because…”')}<textarea id="m1expl" aria-label="Explain why" style="min-height:70px;font-family:var(--body)">${esc(st.expl)}</textarea></label></div>
+ <div class="stack"><div class="note"><b>Key idea:</b> a measurement includes every certain digit plus <b>one</b> ${T('estimated digit')}. The mm ruler’s marks are 0.1 cm apart, so Student B can estimate the hundredths place.</div><div class="card">${mcHTML('eye',M1Q.eye,st.q)}</div>
+  <div class="note mis"><b>Misconception:</b> a calculator’s full display is not automatically the right answer. Reported digits must match what the measurement can justify.</div></div></div>
+ <div class="grid2">${CYL.map(c=>{const ok=st.rdOK[c.id],dv=st.div[c.id];return `<div class="card"><h3>Read the cylinder: ${c.id==='c1'?'50 mL':'10 mL'}</h3><div class="row" style="align-items:flex-start"><div class="stage" style="flex:0 1 300px">${cylSVG(c)}</div>
+  <div class="stack" style="flex:1 1 200px;gap:8px"><b>1. Smallest marked division?</b><div class="chips">${c.divs.map(d=>`<button data-div="${c.id}" data-v="${d}" aria-pressed="${dv===d}">${d}</button>`).join('')}</div>${dv?`<p class="fb ${dv===c.div?'ok':'no'}">${dv===c.div?'Correct.':'Count the marks between two labeled lines.'}</p>`:''}
+  <b>2. Read the bottom of the meniscus at eye level and estimate one digit beyond the marks.</b><label class="fld">Volume (mL)<input data-read="${c.id}" inputmode="decimal" value="${esc(st.read[c.id]||'')}" ${ok?'disabled class="ok"':''}></label>${ok?'':`<button class="btn sm" data-rchk="${c.id}" style="justify-self:start">Check</button>`}<p class="fb ${ok?'ok':'no'}" id="rfb-${c.id}" aria-live="polite">${ok?`✓ Good reading. With ${c.div} marks, the ${c.dp===1?'tenths':'hundredths'} digit is your estimate.`:''}</p>${hint('cyl'+c.id,`The marks are ${c.div} apart. Your answer should end one decimal place beyond that: ${c.dp} decimal place${c.dp>1?'s':''}.`)}</div></div></div>`}).join('')}</div></section>`}
+function m1w(){const st=S.m1;wireMC($('#views'),st.q,null,()=>show('m1',true));$('#m1expl').oninput=e=>{st.expl=e.target.value;save()};
+ $$('[data-div]').forEach(b=>b.onclick=()=>{st.div[b.dataset.div]=b.dataset.v;save();show('m1',true)});
+ $$('[data-read]').forEach(i=>i.oninput=()=>{st.read[i.dataset.read]=i.value;save()});
+ $$('[data-rchk]').forEach(b=>b.onclick=()=>{const c=CYL.find(x=>x.id===b.dataset.rchk),t=st.read[c.id]||'',si=sigOf(t),fb=$('#rfb-'+c.id);let msg='';
+  if(!si||si.sci)msg='Enter a volume like 36.4.';else{const v=parseFloat(normIn(t));if(si.dp<c.dp)msg=`Estimate one more digit: the marks are ${c.div} apart, so report to ${c.dp} decimal place${c.dp>1?'s':''}.`;else if(si.dp>c.dp)msg='That is more precise than this cylinder allows. Report only one estimated digit beyond the marks.';else if(v<c.rng[0]-1e-9||v>c.rng[1]+1e-9)msg='Check your reading: find the marks just above and below the bottom of the meniscus.'}
+  if(msg){fb.className='fb no';fb.textContent=msg;return}st.rdOK[c.id]=1;save();show('m1',true)})}
+
+/* ---------- Module 2: identify and count ---------- */
+const RULES=[{id:'r1',t:'Rule 1: all nonzero digits are significant',n:['347','52.8']},{id:'r2',t:'Rule 2: zeros between nonzero digits are significant',n:['1002','20.05']},{id:'r3',t:'Rule 3: leading zeros are not significant',n:['0.0045','0.00072']},{id:'r4',t:'Rule 4: trailing zeros after a decimal point are significant',n:['4.50','0.0600','12.000']}];
+const rulesL=()=>RULES.map(r=>Object.assign({},r,{n:short()?[r.n[r.id==='r4'?1:0]]:r.n}));
+const PRAC2=()=>short()?['0.0052','300.4','7.00','0.04050','500.0']:['45.6','0.0052','300.4','7.00','0.04050','12.030','0.000806','500.0'];
+const SCI5=[['1.5 × 10³',2],['1.50 × 10³',3],['1.500 × 10³',4]];
+const AMBQ={q:'How many significant figures does 1500 have?',o:[['It is ambiguous: it could be 2, 3, or 4',1,'Without a decimal point, you can’t tell whether the trailing zeros were measured.'],['2: trailing zeros never count',0,'Trailing zeros in a whole number are ambiguous, not automatically nonsignificant.'],['4: every digit counts',0,'The zeros may only be placeholders. The number does not say.']]};
+const m2key=(g,n)=>g+':'+n;
+const m2Done=()=>rulesL().every(r=>r.n.every(n=>S.m2.done[m2key('r',n)]))&&PRAC2().every(n=>S.m2.done[m2key('p',n)])&&S.m2.amb!=null&&AMBQ.o[S.m2.amb][1]&&SCI5.every(([s,c])=>+S.m2.ambSci[s]===c);
+let m2fb={};
+function dtask(g,n,count){const k=m2key(g,n),sel=S.m2.sel[k]||[],done=!!S.m2.done[k],selOK=done||(S.m2.cnt[k+'#sel']===true);const ks=charKinds(n),nsig=ks.filter(d=>d.sig).length;
+ return `<div class="dtask ${done?'done':''}">${digitRow(k,n,sel,{reveal:selOK,lock:selOK})}<div class="row small"><span>Selected digits: <b>${sel.length}</b></span>${selOK?'':`<button class="btn sm" data-dchk="${k}">Check</button><button class="btn ghost sm" data-drst="${k}">Reset</button>`}
+ ${selOK&&count&&!done?`<label class="fld" style="max-width:220px">How many significant figures?<input data-dcnt="${k}" inputmode="numeric" value="${esc(S.m2.cnt[k]||'')}"></label><button class="btn sm" data-dcc="${k}">Check count</button>`:''}
+ ${done?`<span class="badge ok">${nsig} significant figure${nsig>1?'s':''} ✓</span>`:''}</div><p class="fb ${m2fb[k]&&m2fb[k][0]?'ok':'no'}" aria-live="polite">${m2fb[k]?esc(m2fb[k][1]):''}</p></div>`}
+function m2(){const st=S.m2;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 2 · 9 min</p><h2>Identify and count significant figures</h2><p>Click every <b>significant</b> digit, then check. Significant digits get a solid highlight; nonsignificant zeros are dimmed with a dashed outline (shape, not just color).</p></div></div>
+ <div class="grid2">${rulesL().map(r=>`<div class="card"><h3>${r.t}</h3>${r.n.map(n=>dtask('r',n,false)).join('')}${S.level===1?hint('rh'+r.id,{r1:'Every digit 1–9 counts.',r2:'A zero sandwiched between nonzero digits counts.',r3:'Zeros in front of the first nonzero digit only hold the decimal point.',r4:'Zeros at the end, after a decimal point, count.'}[r.id]):''}</div>`).join('')}</div>
+ <div class="wide"><div class="card"><h3>Rule 5: trailing zeros in whole numbers can be ambiguous</h3><div class="row"><span class="bignum">15<span class="ambz">0</span><span class="ambz">0</span></span><span class="bignum">4<span class="ambz">0</span><span class="ambz">0</span><span class="ambz">0</span></span></div>
+  <fieldset class="mc"><legend>${AMBQ.q}</legend>${AMBQ.o.map((o,i)=>`<label class="opt"><input type="radio" name="ambq" value="${i}" ${st.amb===i?'checked':''}><span>${o[0]}</span></label>`).join('')}<p class="fb ${st.amb==null?'':AMBQ.o[st.amb][1]?'ok':'no'}">${st.amb==null?'':(AMBQ.o[st.amb][1]?'Correct. ':'Not quite. ')+AMBQ.o[st.amb][2]}</p></fieldset>
+  <p>${T('scientific notation','Scientific notation')} removes the ambiguity. How many significant figures does each show?</p><div class="row">${SCI5.map(([s,c])=>`<label class="fld" style="max-width:150px"><span class="eq" style="font-size:1.1rem">${s}</span><input data-sci5="${s}" inputmode="numeric" value="${esc(st.ambSci[s]||'')}" class="${+st.ambSci[s]===c?'ok':''}" aria-label="Significant figures in ${s}"></label>`).join('')}</div><button class="btn sm" id="sci5chk" style="justify-self:start">Check</button><p class="fb" id="sci5fb"></p></div>
+ <div class="stack"><div class="note mis"><b>Misconceptions:</b> not every zero is significant, and zeros are not always insignificant: it depends on position. The decimal point itself is never counted. Don’t automatically drop trailing zeros in a whole number: they are ambiguous.</div></div></div>
+ <div class="card"><h3>Practice: select the digits, then count</h3><div class="pgrid">${PRAC2().map(n=>dtask('p',n,true)).join('')}</div></div></section>`}
+function m2w(){const st=S.m2;
+ $$('[data-dg]').forEach(b=>b.onclick=()=>{const k=b.dataset.dg,i=+b.dataset.i,a=st.sel[k]=st.sel[k]||[];const j=a.indexOf(i);if(j>=0)a.splice(j,1);else a.push(i);delete m2fb[k];save();show('m2',true)});
+ $$('[data-drst]').forEach(b=>b.onclick=()=>{st.sel[b.dataset.drst]=[];delete m2fb[b.dataset.drst];save();show('m2',true)});
+ $$('[data-dchk]').forEach(b=>b.onclick=()=>{const k=b.dataset.dchk,n=k.slice(2),f=selFeedback(n,st.sel[k]||[]);if(f){m2fb[k]=[false,f.msg]}else{st.cnt[k+'#sel']=true;if(k.startsWith('r:'))st.done[k]=1;m2fb[k]=[true,k.startsWith('r:')?'Correct!':'Correct digits! Now enter the count.']}save();show('m2',true)});
+ $$('[data-dcnt]').forEach(i=>i.oninput=()=>{st.cnt[i.dataset.dcnt]=i.value;save()});
+ $$('[data-dcc]').forEach(b=>b.onclick=()=>{const k=b.dataset.dcc,n=k.slice(2),c=charKinds(n).filter(d=>d.sig).length;if(+st.cnt[k]===c){st.done[k]=1;m2fb[k]=[true,`Correct: ${n} has ${c} significant figures.`]}else m2fb[k]=[false,'Count only the highlighted digits.'];save();show('m2',true)});
+ $$('input[name=ambq]').forEach(r=>r.onchange=()=>{st.amb=+r.value;save();show('m2',true)});
+ $$('[data-sci5]').forEach(i=>i.oninput=()=>{st.ambSci[i.dataset.sci5]=i.value;save()});
+ $('#sci5chk').onclick=()=>{const ok=SCI5.every(([s,c])=>+st.ambSci[s]===c);show('m2',true);const f=$('#sci5fb');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct: in scientific notation every digit in the coefficient is significant.':'In scientific notation, count every digit in the coefficient (before × 10).'}}
+
+/* ---------- Module 3: rounding ---------- */
+const T3=()=>{const all=[{id:'A',num:'4.567',k:3},{id:'B',num:'0.006784',k:2},{id:'C',num:'3456',k:2},{id:'D',num:'9.996',k:3},{id:'E',num:'0.09996',k:3},{id:'F',num:'3.14159',dp:2},{id:'G',num:'27.85',dp:1}];return short()?all.filter(t=>'ACDF'.includes(t.id)):all};
+const NOTE3={C:'Writing 3500 would be ambiguous, so scientific notation (3.5 × 10³) shows exactly 2 significant figures.',D:'Rounding carried over: 10.0 has 3 significant figures. The final zero is needed to show the precision.',E:'0.100 has 3 significant figures: the two trailing zeros after the decimal point are significant.',G:'Classroom rule: a discarded 5 rounds up, so 27.85 → 27.9.'};
+const m3Done=()=>T3().every(t=>S.m3.t[t.id]&&S.m3.t[t.id].done);
+function roundInfo(num,spec){const ks=charKinds(num),dig=ks.map((d,i)=>/\d/.test(d.c)?i:-1).filter(i=>i>=0);let lastI;
+ if(spec.k!=null){const first=dig.find(i=>ks[i].c!=='0');const pos=dig.filter(i=>i>=first);lastI=pos[spec.k-1]}else{const dot=num.indexOf('.');lastI=dot<0?num.length-1:dot+spec.dp}
+ const nextI=dig.find(i=>i>lastI),up=nextI!=null&&+num[nextI]>=5;return {ks,dig,lastI,nextI,up}}
+let m3fb={};
+function simHTML(){const st=S.m3,num=st.num,p=parseNum(num),ok=p&&!p.sci&&!p.neg&&/[1-9]/.test(num);if(!ok)return '<p class="fb no">Type a positive number in standard form, such as 0.006784.</p>';
+ const ri=roundInfo(num,{k:st.k}),first=ri.dig.find(i=>ri.ks[i].c!=='0'),step=still()?9:st.step,res=fmtSig(D(num),st.k);
+ const mark={};if(step>=1)mark[first]='m-first';if(step>=2&&ri.lastI!=null){for(const i of ri.dig)if(i>=first&&i<=ri.lastI&&!mark[i])mark[i]='m-kept';mark[ri.lastI]='m-last'}if(step>=3&&ri.nextI!=null)mark[ri.nextI]='m-next';
+ const lab=[step>=1?'① first significant digit (counting starts here)':'',step>=2?(ri.lastI!=null?`② count ${st.k}: last kept digit (boxed)`:`② only ${ri.dig.filter(i=>i>=first).length} digits: add zeros to show ${st.k}`):'',step>=3?(ri.nextI!=null?`③ next digit (decider): ${num[ri.nextI]}`:'③ no digit to drop'):'',step>=4&&ri.nextI!=null?`④ ${ri.up?'5–9 → round the last kept digit UP (+1)':'0–4 → keep the last kept digit'}`:'',step>=5?`⑤ result: <b class="eq">${res}</b>`:''].filter(Boolean);
+ return `${digitRow('sim',num,[],{lock:true,mark})}<ol class="steplist">${lab.map(l=>`<li>${l}</li>`).join('')}</ol>${step>=5&&ri.up?`<p class="small"><span class="upbadge">+1</span> the boxed digit increased${/9/.test(num[ri.lastI])?' and carried to the left':''}.</p>`:''}`}
+function m3(){const st=S.m3;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 3 · 7 min</p><h2>Rounding to significant figures</h2><p>Classroom rounding rule (used everywhere in this lab): look at the first digit you drop. <b>0–4:</b> keep the last kept digit. <b>5–9:</b> add 1 to it. A dropped 5 always rounds up.</p></div></div>
+ <div class="wide"><div class="card"><h3>Rounding simulator</h3><div class="row"><label class="fld" style="max-width:220px">Number<input id="simNum" inputmode="decimal" value="${esc(st.num)}"></label><div><span class="small">Round to</span><div class="chips">${[1,2,3,4,5].map(k=>`<button data-k="${k}" aria-pressed="${st.k===k}">${k} s.f.</button>`).join('')}</div></div></div>
+  <div class="stage" id="simBox" style="padding:12px">${simHTML()}</div><div class="row"><button class="btn sm" id="simNext" ${still()||st.step>=5?'disabled':''}>Next step ▶</button><button class="btn ghost sm" id="simAll">Show all steps</button><button class="btn ghost sm" id="simReset">Start over</button></div></div>
+ <div class="stack"><div class="note"><b>Zeros can carry precision:</b> 9.996 rounded to 3 significant figures is <b>10.0</b>, not 10. 0.09996 becomes <b>0.100</b>.</div><div class="note mis"><b>Misconception:</b> trailing zeros can’t always be removed. Dropping the zero in 10.0 changes the precision.</div></div></div>
+ <div class="grid2">${T3().map(t=>{const s=st.t[t.id]=st.t[t.id]||{},ri=roundInfo(t.num,t),q=t.k!=null?`Round <b class="eq">${t.num}</b> to ${sfWord(t.k)}.`:`Round <b class="eq">${t.num}</b> to the ${placeName(t.dp)}.`;const mark={};if(s.last){mark[ri.lastI]='m-last';if(ri.nextI!=null)mark[ri.nextI]='m-next'}
+  return `<div class="card ${s.done?'okcard':''}"><h3>Example ${t.id}</h3><p>${q}</p>${digitRow('t3'+t.id,t.num,s.lastSel!=null&&!s.last?[s.lastSel]:[],{lock:!!s.last,mark})}
+  <p class="small"><b>1.</b> Click the last digit you will keep. ${s.last?'✓':''}</p>
+  ${s.last?`<p class="small"><b>2.</b> The next digit is <b>${ri.nextI!=null?t.num[ri.nextI]:'(none)'}</b>. Round up or keep?</p><div class="chips"><button data-up="${t.id}" data-v="1" aria-pressed="${s.up===true}" ${s.upOK?'disabled':''}>Round up (+1)</button><button data-up="${t.id}" data-v="0" aria-pressed="${s.up===false}" ${s.upOK?'disabled':''}>Keep</button></div>`:''}
+  ${s.upOK?`<label class="fld"><span><b>3.</b> Rounded answer</span><input data-a3="${t.id}" value="${esc(s.ans||'')}" ${s.done?'disabled class="ok"':''} autocomplete="off"></label>${s.done?'':`<button class="btn sm" data-c3="${t.id}" style="justify-self:start">Check</button>`}`:''}
+  <p class="fb ${m3fb[t.id]&&m3fb[t.id][0]?'ok':'no'}" aria-live="polite">${m3fb[t.id]?esc(m3fb[t.id][1]):''}</p>${s.done&&NOTE3[t.id]?`<p class="note small">${NOTE3[t.id]}</p>`:''}</div>`}).join('')}</div></section>`}
+function m3w(){const st=S.m3;const rd=()=>{$('#simBox').innerHTML=simHTML()};
+ $('#simNum').oninput=e=>{st.num=e.target.value.trim();st.step=0;save();rd()};$('#simNum').onchange=()=>show('m3',true);
+ $$('[data-k]').forEach(b=>b.onclick=()=>{st.k=+b.dataset.k;st.step=0;save();show('m3',true)});
+ $('#simNext').onclick=()=>{st.step=Math.min(5,st.step+1);save();show('m3',true)};$('#simAll').onclick=()=>{st.step=5;save();show('m3',true)};$('#simReset').onclick=()=>{st.step=0;save();show('m3',true)};
+ $$('[data-dg^="t3"]').forEach(b=>b.onclick=()=>{const id=b.dataset.dg.slice(2),t=T3().find(x=>x.id===id),s=st.t[id],ri=roundInfo(t.num,t),i=+b.dataset.i;s.lastSel=i;
+  if(i===ri.lastI){s.last=true;m3fb[id]=[true,'Correct: that is the last digit you keep.']}else{const ks=charKinds(t.num);m3fb[id]=[false,ks[i].k==='lead'?'Leading zeros don’t count. Start counting at the first nonzero digit.':ks[i].c==='.'?'Click a digit, not the decimal point.':t.k!=null?`Count ${t.k} significant digits starting from the first nonzero digit.`:`Count ${t.dp} place${t.dp>1?'s':''} to the right of the decimal point.`]}save();show('m3',true)});
+ $$('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,t=T3().find(x=>x.id===id),s=st.t[id],ri=roundInfo(t.num,t),v=b.dataset.v==='1';s.up=v;if(v===ri.up){s.upOK=true;m3fb[id]=[true,ri.up?'Yes: the dropped digit is 5–9, so round up.':'Yes: the dropped digit is 0–4, so keep.']}else m3fb[id]=[false,`The first dropped digit is ${t.num[ri.nextI]}. ${ri.up?'5–9 rounds up.':'0–4 keeps the digit.'}`];save();show('m3',true)});
+ $$('[data-a3]').forEach(i=>i.oninput=()=>{st.t[i.dataset.a3].ans=i.value;save()});
+ $$('[data-c3]').forEach(b=>b.onclick=()=>{const id=b.dataset.c3,t=T3().find(x=>x.id===id),s=st.t[id],r=grade(s.ans,D(t.num),t.k!=null?{sig:t.k}:{dp:t.dp});if(r.ok){s.done=true;m3fb[id]=[true,'✓ Correct!'+(r.msg?' '+r.msg:'')]}else m3fb[id]=[false,r.msg];save();show('m3',true)})}
+
+/* ---------- shared: calculation helpers ---------- */
+const OPF={'+':dAdd,'−':dSub,'×':dMul,'÷':dDiv};
+function evalSeq(nums,ops){let r=D(nums[0]);ops.forEach((o,i)=>{r=OPF[o](r,D(nums[i+1]))});return r}
+const dpOf=n=>sigOf(n).dp,sfOf=n=>sigOf(n).min;
+const RULEC=`<div class="chips" role="group" aria-label="Which precision rule applies?"><button data-rule="as">Addition / subtraction → least precise <b>decimal place</b></button><button data-rule="md">Multiplication / division → fewest <b>significant figures</b></button></div>`;
+const ruleChips=(id,sel,lock)=>`<div class="chips" role="group" aria-label="Which precision rule applies?"><button data-rule="${id}" data-v="as" aria-pressed="${sel==='as'}" ${lock?'disabled':''}>Addition / subtraction → least precise <b>decimal place</b></button><button data-rule="${id}" data-v="md" aria-pressed="${sel==='md'}" ${lock?'disabled':''}>Multiplication / division → fewest <b>significant figures</b></button></div>`;
+function colsHTML(nums,ops,res,place){const parts=[...nums.map((n,i)=>[i?ops[i-1]:' ',n]),['=',res]],ip=x=>x.split('.')[0].length,dp=x=>(x.split('.')[1]||'').length,mi=Math.max(...parts.map(p=>ip(p[1]))),md=Math.max(...parts.map(p=>dp(p[1])));
+ return `<div class="cols" role="img" aria-label="${nums.join(' '+ops[0]+' ')} lined up by decimal point">${parts.map(([o,n],r)=>{const [a,b='']=n.split('.'),cells=[...' '.repeat(mi-a.length)+a,'.',...b.padEnd(md,' ')];return `<div class="crow ${r===parts.length-1?'res':''}"><span class="cop">${o==='='?'':o}</span>${cells.map((c,j)=>{const pl=j-mi;const hit=place!=null&&pl===place;return `<span class="cc ${c==='.'?'dot':''} ${hit?'hit':''} ${place!=null&&pl>place&&c!==' '&&c!=='.'?'beyond':''}">${c===' '?'&nbsp;':c===('.')&&!b&&r<parts.length-1?'&nbsp;':c}</span>`}).join('')}</div>`}).join('')}${place!=null?`<p class="small" style="margin:6px 0 0">Shaded column: the ${placeName(place)} limits the answer. Digits after it (faded) are dropped.</p>`:''}</div>`}
+
+/* ---------- Module 4: addition & subtraction ---------- */
+const T4=()=>{const a=[{id:'A',nums:['12.34','5.6'],ops:['+']},{id:'B',nums:['45.67','2.3'],ops:['−']},{id:'C',nums:['10.2','3.45','0.678'],ops:['+','+']}];return short()?a.filter(t=>t.id!=='B'):a};
+const MIS4={q:'A student wrote 12.34 + 5.6 = 18, saying “5.6 has 2 significant figures, so my answer needs 2.” What went wrong?',o:[['They used the multiplication/division rule. For addition, round to the least precise decimal place (tenths): 17.9.',1,'Addition and subtraction depend on decimal places, not on the number of significant figures.'],['Nothing: 18 is correct.',0,'18 drops the tenths place even though both measurements go at least to tenths.'],['They should have kept every digit: 17.94.',0,'17.94 implies more precision than 5.6 allows.']]};
+const m4Done=()=>T4().every(t=>S.m4.t[t.id]&&S.m4.t[t.id].done)&&S.m4.t.mis&&S.m4.t.mis.done;
+let fb4={};
+function step4(t){const s=S.m4.t[t.id]=S.m4.t[t.id]||{},ex=evalSeq(t.nums,t.ops),place=Math.min(...t.nums.map(dpOf)),expr=t.nums.map((n,i)=>(i?` ${t.ops[i-1]} `:'')+n).join('');
+ return `<div class="card ${s.done?'okcard':''}"><h3>Calculation ${t.id}: <span class="eq">${expr}</span></h3>
+ <p class="small"><b>1.</b> Which rule applies?</p>${ruleChips('4'+t.id,s.rule,s.ruleOK)}
+ ${s.ruleOK?`<p class="small"><b>2.</b> Calculate the unrounded result.</p><div class="row"><input data-u4="${t.id}" aria-label="Unrounded result" value="${esc(s.unr||'')}" ${s.unrOK?'disabled class="ok"':''} style="max-width:180px">${s.unrOK?'':`<button class="btn sm" data-uc4="${t.id}">Check</button>`}${!s.unrOK&&s.tries>0?`<button class="btn ghost sm" data-ur4="${t.id}">Show calculator result</button>`:''}</div>`:''}
+ ${s.unrOK?`${colsHTML(t.nums,t.ops,dStr(ex),s.placeOK?place:null)}<p class="small"><b>3.</b> Which decimal place is least precise?</p><div class="chips">${[0,1,2,3].map(p=>`<button data-p4="${t.id}" data-v="${p}" aria-pressed="${s.place===p}" ${s.placeOK?'disabled':''}>${placeName(p).replace(' place','')}</button>`).join('')}</div>`:''}
+ ${s.placeOK?`<p class="small"><b>4.</b> Rounded answer</p><div class="row"><input data-a4="${t.id}" aria-label="Rounded answer" value="${esc(s.ans||'')}" ${s.done?'disabled class="ok"':''} style="max-width:180px">${s.done?'':`<button class="btn sm" data-c4="${t.id}">Check</button>`}</div>`:''}
+ <p class="fb ${fb4[t.id]&&fb4[t.id][0]?'ok':'no'}" aria-live="polite">${fb4[t.id]?esc(fb4[t.id][1]):''}</p>
+ ${s.done?`<label class="fld small">Explain your reasoning (optional)${starter('“I rounded to the ___ place because…”')}<textarea data-e4="${t.id}" style="min-height:56px;font-family:var(--body)">${esc(s.expl||'')}</textarea></label>`:''}</div>`}
+function m4(){const st=S.m4,mis=st.t.mis=st.t.mis||{};
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 4 · 6 min</p><h2>Addition and subtraction</h2><p><b>Rule:</b> when adding or subtracting measurements, round the answer to the <b>least precise ${T('decimal place')}</b> among them. This rule uses decimal places, not the number of significant figures.</p></div></div>
+ <div class="grid2">${T4().map(step4).join('')}
+ <div class="card ${mis.done?'okcard':''}"><h3>Spot the mistake</h3>${mcHTML('mq',MIS4,mis)}${mis.mq!=null&&MIS4.o[mis.mq][1]?`<label class="fld">Write the correct answer to 12.34 + 5.6<input id="misA" value="${esc(mis.ans||'')}" ${mis.done?'disabled class="ok"':''} style="max-width:180px"></label>${mis.done?'':'<button class="btn sm" id="misC" style="justify-self:start">Check</button>'}<p class="fb ${mis.done?'ok':'no'}" id="misFb">${mis.done?'✓ 17.9: rounded to the tenths place.':''}</p>`:''}
+  <p class="note mis small"><b>Misconception:</b> addition and subtraction do not use the fewest significant figures; they use the least precise decimal place.</p></div></div></section>`}
+function m4w(){const st=S.m4,rr=()=>show('m4',true),T=id=>T4().find(x=>x.id===id);
+ $$('[data-rule^="4"]').forEach(b=>b.onclick=()=>{const id=b.dataset.rule.slice(1),s=st.t[id];s.rule=b.dataset.v;if(s.rule==='as'){s.ruleOK=true;fb4[id]=[true,'Yes: this is addition/subtraction, so decimal places decide.']}else fb4[id]=[false,'Look at the operation: this is addition or subtraction.'];save();rr()});
+ $$('[data-u4]').forEach(i=>i.oninput=()=>{st.t[i.dataset.u4].unr=i.value;save()});
+ $$('[data-uc4]').forEach(b=>b.onclick=()=>{const id=b.dataset.uc4,t=T(id),s=st.t[id],v=D(s.unr||''),ex=evalSeq(t.nums,t.ops);if(v&&dEq(v,ex)){s.unrOK=true;fb4[id]=[true,'Correct unrounded result.']}else{s.tries=(s.tries||0)+1;fb4[id]=[false,'Not quite. Line up the decimal points and add/subtract again.']}save();rr()});
+ $$('[data-ur4]').forEach(b=>b.onclick=()=>{const id=b.dataset.ur4,t=T(id),s=st.t[id];s.unr=dStr(evalSeq(t.nums,t.ops));s.unrOK=true;fb4[id]=[true,'Calculator result shown. Now decide how far it can be trusted.'];save();rr()});
+ $$('[data-p4]').forEach(b=>b.onclick=()=>{const id=b.dataset.p4,t=T(id),s=st.t[id],pl=Math.min(...t.nums.map(dpOf));s.place=+b.dataset.v;if(s.place===pl){s.placeOK=true;fb4[id]=[true,`Right: ${t.nums.find(n=>dpOf(n)===pl)} only goes to the ${placeName(pl)}.`]}else fb4[id]=[false,'Find the measurement with the fewest digits after the decimal point.'];save();rr()});
+ $$('[data-a4]').forEach(i=>i.oninput=()=>{st.t[i.dataset.a4].ans=i.value;save()});
+ $$('[data-c4]').forEach(b=>b.onclick=()=>{const id=b.dataset.c4,t=T(id),s=st.t[id],pl=Math.min(...t.nums.map(dpOf)),r=grade(s.ans,evalSeq(t.nums,t.ops),{dp:pl});if(r.ok){s.done=true;fb4[id]=[true,'✓ Correct!']}else fb4[id]=[false,r.msg];save();rr()});
+ $$('[data-e4]').forEach(i=>i.oninput=()=>{st.t[i.dataset.e4].expl=i.value;save()});
+ wireMC($('#views'),st.t.mis,null,rr);const ma=$('#misA');if(ma)ma.oninput=()=>{st.t.mis.ans=ma.value;save()};
+ const mc=$('#misC');if(mc)mc.onclick=()=>{const r=grade(st.t.mis.ans,D('17.94'),{dp:1});if(r.ok){st.t.mis.done=true;save();rr()}else{$('#misFb').className='fb no';$('#misFb').textContent=r.msg}}}
+
+/* ---------- Module 5: multiplication & division ---------- */
+const T5=()=>{const a=[{id:'A',in:[['4.5'],['2.36']],op:'×'},{id:'B',in:[['12.5'],['3.2']],op:'÷'},{id:'C',in:[['6.00'],['2.5']],op:'×'},{id:'D',in:[['24.56','g','mass'],['8.2','mL','volume']],op:'÷',unit:'g/mL',units:['g','mL','g/mL','mL/g'],title:'Density = mass ÷ volume'},{id:'E',in:[['3','','beakers (exact count)',true],['24.56','g','mass of each beaker']],op:'×',unit:'g',units:['g','beakers','g·beakers'],title:'Total mass of exactly 3 identical beakers'}];return short()?a.filter(t=>'ABD'.includes(t.id)):a};
+const m5Done=()=>T5().every(t=>S.m5.t[t.id]&&S.m5.t[t.id].done);
+let fb5={};
+const lim5=t=>Math.min(...t.in.filter(x=>!x[3]).map(x=>sfOf(x[0])));
+function step5(t){const s=S.m5.t[t.id]=S.m5.t[t.id]||{c:{}},ex=OPF[t.op](D(t.in[0][0]),D(t.in[1][0])),L=lim5(t),expr=t.in.map(x=>x[0]+(x[1]?' '+x[1]:'')).join(` ${t.op} `);
+ return `<div class="card ${s.done?'okcard':''}"><h3>${t.title?t.title+': ':''}<span class="eq">${expr}</span></h3>
+ <p class="small"><b>1.</b> Which rule applies?</p>${ruleChips('5'+t.id,s.rule,s.ruleOK)}
+ ${s.ruleOK?`<p class="small"><b>2.</b> Count the significant figures in each value.</p><div class="row">${t.in.map((x,i)=>`<label class="fld" style="max-width:190px"><span><b class="eq">${x[0]}</b>${x[2]?' '+x[2]:''}</span><select data-c5="${t.id}" data-i="${i}" ${s.cntOK?'disabled':''}><option value="">–</option>${[1,2,3,4,5,6].map(n=>`<option ${s.c[i]==n?'selected':''}>${n}</option>`).join('')}<option value="exact" ${s.c[i]==='exact'?'selected':''}>exact (no limit)</option></select></label>`).join('')}${s.cntOK?'':`<button class="btn sm" data-cc5="${t.id}">Check</button>`}</div>`:''}
+ ${s.cntOK?`<p class="small">Limiting value: <span class="badge ok">${sfWord(L)}</span></p><p class="small"><b>3.</b> Unrounded result</p><div class="row"><input data-u5="${t.id}" aria-label="Unrounded result" value="${esc(s.unr||'')}" ${s.unrOK?'disabled class="ok"':''} style="max-width:200px">${s.unrOK?'':`<button class="btn sm" data-uc5="${t.id}">Check</button>`}${!s.unrOK&&s.tries?`<button class="btn ghost sm" data-ur5="${t.id}">Show calculator result</button>`:''}</div>`:''}
+ ${s.unrOK?`<p class="small"><b>4.</b> Report the answer to ${sfWord(L)}${t.unit?' with units':''}.</p><div class="row"><input data-a5="${t.id}" aria-label="Rounded answer" value="${esc(s.ans||'')}" ${s.done?'disabled class="ok"':''} style="max-width:160px">${t.unit?`<select data-un5="${t.id}" aria-label="Units" ${s.done?'disabled':''}><option value="">units…</option>${t.units.map(u=>`<option ${s.un===u?'selected':''}>${u}</option>`).join('')}</select>`:''}${s.done?'':`<button class="btn sm" data-ac5="${t.id}">Check</button>`}</div>`:''}
+ <p class="fb ${fb5[t.id]&&fb5[t.id][0]?'ok':'no'}" aria-live="polite">${fb5[t.id]?esc(fb5[t.id][1]):''}</p>${s.done&&t.id==='E'?'<p class="note small">The 3 is an exact count, so it does not limit the significant figures. The mass (4 s.f.) does.</p>':''}${s.done&&t.id==='C'?'<p class="note small">The calculator shows 15 (or 15.0), but 2.5 limits the answer to 2 significant figures: 15.</p>':''}</div>`}
+function m5(){return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 5 · 7 min</p><h2>Multiplication and division</h2><p><b>Rule:</b> when multiplying or dividing measurements, the answer has the same number of significant figures as the measurement with the <b>fewest significant figures</b>. ${T('exact number','Exact counts')} and defined conversion factors never limit the answer.</p></div></div>
+ <div class="grid2">${T5().map(step5).join('')}</div><div class="note mis"><b>Misconceptions:</b> multiplication and division do not use the fewest decimal places. And an exact count like “3 beakers” is not a 1-significant-figure measurement.</div></section>`}
+function m5w(){const st=S.m5,rr=()=>show('m5',true),T=id=>T5().find(x=>x.id===id);
+ $$('[data-rule^="5"]').forEach(b=>b.onclick=()=>{const id=b.dataset.rule.slice(1),s=st.t[id];s.rule=b.dataset.v;if(s.rule==='md'){s.ruleOK=true;fb5[id]=[true,'Yes: multiplication/division, so count significant figures.']}else fb5[id]=[false,'Look at the operation: this is multiplication or division.'];save();rr()});
+ $$('[data-c5]').forEach(x=>x.onchange=()=>{st.t[x.dataset.c5].c[x.dataset.i]=x.value;save()});
+ $$('[data-cc5]').forEach(b=>b.onclick=()=>{const id=b.dataset.cc5,t=T(id),s=st.t[id];const bad=t.in.findIndex((x,i)=>x[3]?s.c[i]!=='exact':+s.c[i]!==sfOf(x[0]));if(bad<0){s.cntOK=true;fb5[id]=[true,'Counts correct.']}else{const x=t.in[bad];fb5[id]=[false,x[3]?`${x[0]} ${x[2]} is counted, not measured: it is exact.`:`Recount ${x[0]}: ${charKinds(x[0]).some(d=>d.k==='trail')?'trailing zeros after a decimal point count.':'count from the first nonzero digit.'}`]}save();rr()});
+ $$('[data-u5]').forEach(i=>i.oninput=()=>{st.t[i.dataset.u5].unr=i.value;save()});
+ $$('[data-uc5]').forEach(b=>b.onclick=()=>{const id=b.dataset.uc5,t=T(id),s=st.t[id],ex=OPF[t.op](D(t.in[0][0]),D(t.in[1][0])),v=D(s.unr||'');const ok=v&&(dEq(v,ex)||(t.op==='÷'&&sigOf(s.unr).dp>=4&&dEq(dRound(ex,sigOf(s.unr).dp),v)));if(ok){s.unrOK=true;fb5[id]=[true,'Correct unrounded result.']}else{s.tries=(s.tries||0)+1;fb5[id]=[false,'Not quite. Try the calculation again (for division, give at least 4 decimal places).']}save();rr()});
+ $$('[data-ur5]').forEach(b=>b.onclick=()=>{const id=b.dataset.ur5,t=T(id),s=st.t[id];s.unr=dStr(dRound(OPF[t.op](D(t.in[0][0]),D(t.in[1][0])),t.op==='÷'?8:6)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');s.unrOK=true;fb5[id]=[true,'Calculator result shown.'];save();rr()});
+ $$('[data-a5]').forEach(i=>i.oninput=()=>{st.t[i.dataset.a5].ans=i.value;save()});$$('[data-un5]').forEach(x=>x.onchange=()=>{st.t[x.dataset.un5].un=x.value;save()});
+ $$('[data-ac5]').forEach(b=>b.onclick=()=>{const id=b.dataset.ac5,t=T(id),s=st.t[id],r=grade(s.ans,OPF[t.op](D(t.in[0][0]),D(t.in[1][0])),{sig:lim5(t)},{why:'The fewest significant figures decides.'});if(!r.ok){fb5[id]=[false,r.msg]}else if(t.unit&&s.un!==t.unit){fb5[id]=[false,'Number is right; check the units ('+(t.id==='D'?'mass ÷ volume':'grams')+').']}else{s.done=true;fb5[id]=[true,'✓ Correct!'+(r.msg?' '+r.msg:'')]}save();rr()})}
+
+/* ---------- Module 6A: mixed calculations & Regents practice ---------- */
+const DEC6=()=>{const a=[['12.4 + 3.06','as'],['4.2 × 3.15','md'],['15.0 ÷ 4.12','md'],['98.6 − 37.25','as'],['(2.5 + 1.25) × 2.0','both'],['density = mass ÷ volume','md']];return short()?a.slice(0,5):a};
+const REG=()=>{const a=[{id:'R1',p:'A sample has a mass of 32.45 g and a volume of 12.8 mL. Calculate its density.',ops:[['÷','md']],ex:()=>dDiv(D('32.45'),D('12.8')),spec:{sig:3},unit:'g/mL',sol:'32.45 ÷ 12.8 = 2.53515…; 12.8 has 3 s.f. → 2.54 g/mL'},
+ {id:'R2',p:'Water warms from 21.37 °C to 45.6 °C. Calculate the temperature change.',ops:[['−','as']],ex:()=>dSub(D('45.6'),D('21.37')),spec:{dp:1},unit:'°C',sol:'45.6 − 21.37 = 24.23; least precise is tenths → 24.2 °C'},
+ {id:'R3',p:'A student measures a density of 2.58 g/cm³. The accepted value is 2.70 g/cm³. Calculate the percent error. (Reference Table T: % error = (measured − accepted) ÷ accepted × 100. The 100 is exact.)',ops:[['− (measured − accepted)','as'],['÷ accepted and × 100','md']],ex:()=>dMul(dDiv(dAbs(dSub(D('2.58'),D('2.70'))),D('2.70')),D('100')),spec:{sig:2},unit:'%',sol:'2.58 − 2.70 = −0.12 (hundredths → 2 s.f.); 0.12 ÷ 2.70 × 100 = 4.444…; limited to 2 s.f. → 4.4% (the error is negative: measured is low). This lab reports the size of the error.'},
+ {id:'R4',p:'A 41.25 g rock is added to a graduated cylinder. The water level rises from 35.2 mL to 48.6 mL. Calculate the rock’s density.',ops:[['− (volume by displacement)','as'],['÷ (mass ÷ volume)','md']],ex:()=>dDiv(D('41.25'),dSub(D('48.6'),D('35.2'))),spec:{sig:3},unit:'g/mL',sol:'48.6 − 35.2 = 13.4 mL (tenths → 3 s.f.); 41.25 ÷ 13.4 = 3.0783…; limited to 3 s.f. → 3.08 g/mL'}];return short()?a.filter(r=>r.id==='R1'||r.id==='R3'):a};
+const decOK=()=>DEC6().every((d,i)=>S.m6p.dec[i]===d[1]);
+const gDone=()=>!!S.m6p.g.done;
+const m6pDone=()=>S.m6p.decChk&&decOK()&&gDone()&&REG().every(r=>S.m6p.t[r.id]&&S.m6p.t[r.id].done);
+let fb6={};
+function gHTML(){const g=S.m6p.g,row=(cond,html)=>cond?html:'';const ok=k=>g[k+'OK'];
+ return `<div class="card ${g.done?'okcard':''}"><h3>Worked mixed calculation: <span class="eq">(12.5 + 3.42) ÷ 2.0</span></h3>
+ <p class="small"><b>Step 1.</b> Rule for 12.5 + 3.42?</p>${ruleChips('g1',g.r1,ok('r1'))}
+ ${row(ok('r1'),`<div class="row"><label class="fld" style="max-width:200px">Unrounded sum<input data-g="sum" value="${esc(g.sum||'')}" ${ok('sum')?'disabled class="ok"':''}></label>${ok('sum')?'':'<button class="btn sm" data-gc="sum">Check</button>'}</div>`)}
+ ${row(ok('sum'),`<p class="small">The sum is only reliable to the tenths place (15.9). How many significant figures does that justify?</p><div class="row"><input data-g="sf1" inputmode="numeric" value="${esc(g.sf1||'')}" ${ok('sf1')?'disabled class="ok"':''} style="max-width:90px" aria-label="Significant figures justified by the sum">${ok('sf1')?'':'<button class="btn sm" data-gc="sf1">Check</button>'}</div>`)}
+ ${row(ok('sf1'),`<p class="small"><b>Step 2.</b> Rule for dividing by 2.0?</p>${ruleChips('g2',g.r2,ok('r2'))}`)}
+ ${row(ok('r2'),`<div class="row"><label class="fld" style="max-width:260px">Fewest significant figures (sum: 3, 2.0: ?)<input data-g="lim" inputmode="numeric" value="${esc(g.lim||'')}" ${ok('lim')?'disabled class="ok"':''}></label>${ok('lim')?'':'<button class="btn sm" data-gc="lim">Check</button>'}</div>`)}
+ ${row(ok('lim'),`<div class="row"><label class="fld" style="max-width:260px">Divide the <b>unrounded</b> sum: 15.92 ÷ 2.0 =<input data-g="q" value="${esc(g.q||'')}" ${ok('q')?'disabled class="ok"':''}></label>${ok('q')?'':'<button class="btn sm" data-gc="q">Check</button>'}</div>`)}
+ ${row(ok('q'),`<div class="row"><label class="fld" style="max-width:200px"><span><b>Step 3.</b> Final answer (2 s.f.)</span><input data-g="ans" value="${esc(g.ans||'')}" ${g.done?'disabled class="ok"':''}></label>${g.done?'':'<button class="btn sm" data-gc="ans">Check</button>'}</div>`)}
+ <p class="fb ${fb6.g&&fb6.g[0]?'ok':'no'}" aria-live="polite">${fb6.g?esc(fb6.g[1]):''}</p>
+ <div class="note small"><b>Why keep extra digits?</b> Track the precision limit of each step, but round only the final answer. <button class="btn ghost sm" id="premBtn" aria-expanded="${S.m6p.prem}">${S.m6p.prem?'Hide':'Show'} a premature-rounding example</button>${S.m6p.prem?`<div class="prem"><p><span class="eq">(2.35 + 1.0) × 1.50</span>. The sum 3.35 is reliable to tenths (2 s.f.).</p><p>✓ Keep digits: 3.35 × 1.50 = 5.025 → 2 s.f. → <b>5.0</b></p><p>✗ Round early: 3.4 × 1.50 = 5.10 → <b>5.1</b> (an avoidable rounding error)</p></div>`:''}</div></div>`}
+function m6p(){const st=S.m6p;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6A · 5 min</p><h2>Mixed calculations</h2><p>First identify the operation, then apply its rule. In multistep problems, keep unrounded values, track each step’s precision limit, and round only at the end.</p></div></div>
+ <div class="wide"><div class="card"><h3>Decision tool: which rule?</h3><div class="stack" style="gap:6px">${DEC6().map((d,i)=>`<div class="sortrow ${st.decChk?(st.dec[i]===d[1]?'ok':'no'):''}"><span class="eq">${d[0]}</span><div class="chips">${[['as','+/− → decimal place'],['md','×/÷ → sig figs'],['both','both, in order']].map(([v,l])=>`<button data-dec="${i}" data-v="${v}" aria-pressed="${st.dec[i]===v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="row"><button class="btn sm" id="decChk">Check</button><span class="fb ${st.decChk?(decOK()?'ok':'no'):''}">${st.decChk?(decOK()?'All correct.':'Fix the red rows.'):''}</span></div></div>
+ <div class="stack"><div class="note"><b>Two questions every time:</b> (1) What is the operation? (2) So which rule? Add/subtract → least precise decimal place. Multiply/divide → fewest significant figures.</div><div class="note mis"><b>Misconception:</b> intermediate values should not be rounded immediately. Keep extra digits and round the final result.</div></div></div>
+ ${gHTML()}
+ <div class="grid2">${REG().map(r=>{const s=st.t[r.id]=st.t[r.id]||{r:{}},rulesOK=r.ops.every((o,i)=>s.r[i]===o[1]);return `<div class="card ${s.done?'okcard':''}"><h3>Regents-style ${r.id.slice(1)}</h3><p>${r.p}</p>
+  ${r.ops.map((o,i)=>`<p class="small">Operation ${i+1}: <b>${o[0]}</b></p><div class="chips"><button data-rr="${r.id}" data-i="${i}" data-v="as" aria-pressed="${s.r[i]==='as'}">decimal place rule</button><button data-rr="${r.id}" data-i="${i}" data-v="md" aria-pressed="${s.r[i]==='md'}">significant-figure rule</button></div>`).join('')}
+  ${rulesOK?`<div class="row"><input data-ra="${r.id}" aria-label="Answer" value="${esc(s.ans||'')}" ${s.done?'disabled class="ok"':''} style="max-width:160px"><span>${r.unit}</span>${s.done?'':`<button class="btn sm" data-rc="${r.id}">Check</button>`}</div>`:'<p class="small muted">Choose the rule for each operation to unlock the answer box.</p>'}
+  <p class="fb ${fb6[r.id]&&fb6[r.id][0]?'ok':'no'}" aria-live="polite">${fb6[r.id]?esc(fb6[r.id][1]):''}</p>${s.done||(s.tries||0)>=2?`<p class="note small"><b>Solution:</b> ${r.sol}</p>`:''}${hint('rg'+r.id,'Do each operation in order. Note where precision is limited, but keep all digits until the end.')}</div>`}).join('')}</div></section>`}
+function m6pw(){const st=S.m6p,rr=()=>show('m6p',true),g=st.g;
+ $$('[data-dec]').forEach(b=>b.onclick=()=>{st.dec[+b.dataset.dec]=b.dataset.v;st.decChk=false;save();rr()});$('#decChk').onclick=()=>{st.decChk=true;save();rr()};
+ $$('[data-rule="g1"],[data-rule="g2"]').forEach(b=>b.onclick=()=>{const k=b.dataset.rule==='g1'?'r1':'r2',want=k==='r1'?'as':'md';g[k]=b.dataset.v;if(g[k]===want){g[k+'OK']=true;fb6.g=[true,k==='r1'?'Yes: addition first.':'Yes: division, so significant figures.']}else fb6.g=[false,'Check the operation in this step.'];save();rr()});
+ $$('[data-g]').forEach(i=>i.oninput=()=>{g[i.dataset.g]=i.value;save()});
+ $$('[data-gc]').forEach(b=>b.onclick=()=>{const k=b.dataset.gc;let ok=false,msg='';
+  if(k==='sum'){ok=!!D(g.sum||'')&&dEq(D(g.sum),D('15.92'));msg=ok?'15.92 (keep it unrounded).':'12.5 + 3.42 = ?'}
+  else if(k==='sf1'){ok=+g.sf1===3;msg=ok?'Right: 15.9 has 3 significant figures.':'15.9 has how many digits?'}
+  else if(k==='lim'){ok=+g.lim===2;msg=ok?'Right: 2.0 has 2, so the answer gets 2.':'2.0 has 2 significant figures; the smaller count wins.'}
+  else if(k==='q'){ok=!!D(g.q||'')&&dEq(D(g.q),D('7.96'));msg=ok?'7.96 from the unrounded sum.':'15.92 ÷ 2.0 = ?'}
+  else if(k==='ans'){const r=grade(g.ans,D('7.96'),{sig:2});ok=r.ok;msg=ok?'✓ 8.0: the zero shows 2 significant figures.':r.msg;if(ok)g.done=true}
+  if(ok&&k!=='ans')g[k+'OK']=true;fb6.g=[ok,msg];save();rr()});
+ $('#premBtn').onclick=()=>{st.prem=!st.prem;save();rr()};
+ $$('[data-rr]').forEach(b=>b.onclick=()=>{const s=st.t[b.dataset.rr];s.r[+b.dataset.i]=b.dataset.v;const r=REG().find(x=>x.id===b.dataset.rr),o=r.ops[+b.dataset.i];if(b.dataset.v!==o[1])fb6[r.id]=[false,`Operation “${o[0]}” is ${o[1]==='as'?'addition/subtraction':'multiplication/division'}.`];else delete fb6[r.id];save();rr()});
+ $$('[data-ra]').forEach(i=>i.oninput=()=>{st.t[i.dataset.ra].ans=i.value;save()});
+ $$('[data-rc]').forEach(b=>b.onclick=()=>{const r=REG().find(x=>x.id===b.dataset.rc),s=st.t[r.id],res=grade(s.ans,r.ex(),r.spec);if(res.ok){s.done=true;fb6[r.id]=[true,'✓ Correct!'+(res.msg?' '+res.msg:'')]}else{s.tries=(s.tries||0)+1;fb6[r.id]=[false,res.msg]}save();rr()})}
+
+/* ---------- Module 6B: mastery challenge ---------- */
+const AQ=[{part:'A',t:'count',q:'How many significant figures are in 0.003070?',n:'0.003070'},{part:'A',t:'count',q:'How many significant figures are in 60.008?',n:'60.008'},{part:'A',t:'count',q:'How many significant figures are in 2.400 × 10³?',n:'2.400e3'},
+ {part:'B',q:'Round 0.04756 to 2 significant figures.',ex:'0.04756',spec:{sig:2}},{part:'B',q:'Round 18.95 to 3 significant figures.',ex:'18.95',spec:{sig:3}},{part:'B',q:'Round 72,450 to 3 significant figures.',ex:'72450',spec:{sig:3}},
+ {part:'C',q:'25.1 g + 3.456 g = ? (report with correct precision; number only)',calc:()=>dAdd(D('25.1'),D('3.456')),spec:{dp:1}},{part:'C',q:'100.25 mL − 3.8 mL = ?',calc:()=>dSub(D('100.25'),D('3.8')),spec:{dp:1}},
+ {part:'D',q:'3.25 cm × 1.8 cm = ? (cm²)',calc:()=>dMul(D('3.25'),D('1.8')),spec:{sig:2}},{part:'D',q:'0.0850 g ÷ 2.1 mL = ? (g/mL)',calc:()=>dDiv(D('0.0850'),D('2.1')),spec:{sig:2}},
+ {part:'E',q:'(8.45 + 1.2) × 3.00 = ?',calc:()=>dMul(dAdd(D('8.45'),D('1.2')),D('3.00')),spec:{sig:2}},{part:'E',q:'A 15.72 g object raises the water in a cylinder from 21.0 mL to 26.4 mL. What is its density in g/mL?',calc:()=>dDiv(D('15.72'),dSub(D('26.4'),D('21.0'))),spec:{sig:2}}];
+const PARTN={A:'Part A: counting significant figures',B:'Part B: rounding',C:'Part C: addition/subtraction',D:'Part D: multiplication/division',E:'Part E: mixed calculations'};
+const aEx=q=>q.calc?q.calc():D(q.ex);
+const aAns=q=>q.t==='count'?String(sigOf(q.n).min):(q.spec.sig!=null?fmtSig(aEx(q),q.spec.sig):fmtPlace(aEx(q),q.spec.dp));
+function aGrade(i,v){const q=AQ[i];if(v==null||String(v).trim()==='')return {ok:false,kind:'blank',msg:'No answer.'};if(q.t==='count')return +String(v).trim()===sigOf(q.n).min&&/^\d+$/.test(String(v).trim())?{ok:true}:{ok:false,kind:'count',msg:`${q.n.replace('e3',' × 10³')} has ${sigOf(q.n).min} significant figures.`};return grade(v,aEx(q),q.spec)}
+const mastery=c=>c>=11?'Mastery':c>=9?'Proficient':c>=6?'Approaching':'Developing';
+function m6(){const st=S.m6,res=st.res,sub=st.sub;let lastPart='',h='';
+ AQ.forEach((q,i)=>{if(q.part!==lastPart){h+=`<h3 style="margin-top:6px">${PARTN[q.part]}</h3>`;lastPart=q.part}const v=st.a[i],lock=res&&res[i]&&res[i].ok,dis=sub||lock?'disabled':'',cls=sub&&res?(res[i].ok?'ok':'no'):'';
+  h+=`<div class="fq ${cls}"><div class="qh"><span class="qn">${i+1}.</span>${sub&&res?`<span class="badge ${res[i].ok?'ok':'no'}">${res[i].ok?'correct':res[i].kind==='precision'?'precision error':res[i].kind==='unrounded'?'not rounded':'missed'}</span>`:''}</div><p>${q.q}</p><input data-aq="${i}" aria-label="Answer to question ${i+1}" value="${esc(v||'')}" ${dis} autocomplete="off" style="max-width:220px">${sub&&res&&!res[i].ok?`<p class="exp">${esc(res[i].msg)} Correct answer: <b>${aAns(q)}</b></p>`:''}</div>`});
+ const c=res?res.filter(r=>r.ok).length:0,pct=Math.round(c/12*100),review=res?[...new Set(AQ.filter((q,i)=>!res[i].ok).map(q=>PARTN[q.part].split(':')[1].trim()))]:[];
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6B · 6 min</p><h2>Mastery challenge</h2><p>Twelve questions, answered on your own. Type answers exactly as you would report them: trailing zeros matter (3.0 is not the same as 3). Use scientific notation like <span class="eq">3.5x10^3</span> when needed. Answers are checked when you submit.</p></div></div>
+ ${sub&&res?`<div class="card"><div class="row" style="justify-content:space-between"><div><p class="scoreline">${c}/12 · ${pct}%</p><p><b>${mastery(c)}</b>${st.first!=null&&st.first!==c?` · first try ${st.first}/12`:''}</p>${review.length?`<p>Review: <b>${review.join(', ')}</b></p>`:''}</div><div class="row">${c<12?'<button class="btn" id="retry">Retry missed questions</button>':''}</div></div></div>`:''}
+ <div class="stack">${h}</div>${!sub?`<div class="row"><button class="btn" id="aSubmit">Submit answers</button><span class="fb no" id="aMsg"></span></div>`:''}
+ ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
+function report(){const st=S.m6,res=st.res||[],c=res.filter(r=>r&&r.ok).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Significant Figures Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode===30?'30-minute':'45-minute'} · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery challenge: ${c}/12 (${Math.round(c/12*100)}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/12`:''}\n${Object.keys(PARTN).map(p=>{const ix=AQ.map((q,i)=>q.part===p?i:-1).filter(i=>i>=0);return `• ${PARTN[p]}: ${ix.filter(i=>res[i]&&res[i].ok).length}/${ix.length}`}).join('\n')}\nPrecision errors (right digits, wrong precision or not rounded): ${res.filter(r=>r&&(r.kind==='precision'||r.kind==='unrounded')).length}`}
+function m6w(){const st=S.m6;$$('[data-aq]').forEach(i=>i.oninput=()=>{st.a[i.dataset.aq]=i.value;save()});
+ const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const miss=AQ.map((q,i)=>st.a[i]==null||String(st.a[i]).trim()===''?i+1:null).filter(Boolean);if(miss.length){$('#aMsg').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}
+  st.res=AQ.map((q,i)=>{const r=aGrade(i,st.a[i]);return {ok:r.ok,kind:r.kind||'',msg:r.msg||''}});if(st.first==null)st.first=st.res.filter(r=>r.ok).length;st.sub=true;save();show('m6',true)};
+ const rt=$('#retry');if(rt)rt.onclick=()=>{st.res.forEach((r,i)=>{if(!r.ok)delete st.a[i]});st.sub=false;save();show('m6',true)};
+ const ni=$('#nameIn');if(ni)ni.oninput=()=>{S.name=ni.value;save();$('#report').value=report()};
+ const cp=$('#copyR');if(cp)cp.onclick=()=>{const tx=$('#report'),ok=()=>$('#copyMsg').textContent='Copied.',bad=()=>{tx.focus();tx.select();$('#copyMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(tx.value).then(ok,bad)}catch(e){bad()}}}
+
+/* ---------- Extension: scientific notation ---------- */
+const XQ=[{id:'X1',q:'Write 4500 in scientific notation with 2 significant figures.',ex:'4500',spec:{sig:2},sci:true},{id:'X2',q:'Write 4500 in scientific notation with 3 significant figures.',ex:'4500',spec:{sig:3},sci:true},{id:'X3',q:'Write 0.000607 in scientific notation.',ex:'0.000607',spec:{sig:3},sci:true},{id:'X4',q:'Write 6.020 × 10² in standard form (keep its precision).',ex:'602.0',spec:{sig:4},sci:false},{id:'X5',q:'Write 3.0 × 10⁻³ in standard form (keep its precision).',ex:'0.0030',spec:{sig:2},sci:false}];
+const mxDone=()=>XQ.every(x=>S.mx.t[x.id]&&S.mx.t[x.id].done);
+let fbx={};
+function convHTML(){const t=S.mx.conv,si=sigOf(t);if(!si)return '<p class="small muted">Type a number to convert.</p>';const v=toDec(si.p);if(v.n===0n)return '<p class="small">Zero: no scientific notation needed.</p>';
+ const opts=[];for(let k=si.min;k<=si.max;k++)opts.push(k);return `<p>${si.amb?`<b>Ambiguous:</b> could be ${si.min}–${si.max} significant figures. Scientific notation lets you choose:`:`<b>${sfWord(si.min)}</b>`}</p><div class="row">${opts.map(k=>`<span class="badge" style="font-size:1rem">${sciStr(v,k)} <small>(${k} s.f.)</small></span>`).join('')}</div>`}
+function mx(){const st=S.mx;return `<section><div class="shead"><div class="t"><p class="eyebrow">Optional extension · 5 min</p><h2>Scientific notation and precision</h2><p>Scientific notation shows precision unambiguously: every digit in the coefficient is significant. Converting forms must not change the number of significant figures.</p></div></div>
+ <div class="wide"><div class="card"><h3>Converter</h3><label class="fld" style="max-width:260px">Number<input id="convIn" value="${esc(st.conv)}" autocomplete="off"></label><div id="convOut">${convHTML()}</div></div><div class="note">Examples: 4500 (2 s.f.) → <b>4.5 × 10³</b>; 4500 (3 s.f.) → <b>4.50 × 10³</b>; 0.000607 → <b>6.07 × 10⁻⁴</b>.</div></div>
+ <div class="grid2">${XQ.map(x=>{const s=st.t[x.id]=st.t[x.id]||{};return `<div class="card ${s.done?'okcard':''}"><p>${x.q}</p><div class="row"><input data-xa="${x.id}" value="${esc(s.ans||'')}" ${s.done?'disabled class="ok"':''} style="max-width:200px" aria-label="Answer">${s.done?'':`<button class="btn sm" data-xc="${x.id}">Check</button>`}</div><p class="fb ${fbx[x.id]&&fbx[x.id][0]?'ok':'no'}">${fbx[x.id]?esc(fbx[x.id][1]):''}</p></div>`}).join('')}</div></section>`}
+function mxw(){const st=S.mx;$('#convIn').oninput=e=>{st.conv=e.target.value;save();$('#convOut').innerHTML=convHTML()};
+ $$('[data-xa]').forEach(i=>i.oninput=()=>{st.t[i.dataset.xa].ans=i.value;save()});
+ $$('[data-xc]').forEach(b=>b.onclick=()=>{const x=XQ.find(q=>q.id===b.dataset.xc),s=st.t[x.id],r=grade(s.ans,D(x.ex),x.spec,{needSci:x.sci,strictAmb:true});if(r.ok){s.done=true;fbx[x.id]=[true,'✓ Correct!']}else fbx[x.id]=[false,r.msg];save();show('mx',true)})}
+
+/* ---------- chrome ---------- */
+const MODS=[['m1','What are sig figs?','5'],['m2','Identify & count','9'],['m3','Rounding','7'],['m4','Add & subtract','6'],['m5','Multiply & divide','7'],['m6p','Mixed calculations','5'],['m6','Mastery challenge','6'],['mx','Scientific notation','+5 optional']];
+const LBL={m1:'Module 1',m2:'Module 2',m3:'Module 3',m4:'Module 4',m5:'Module 5',m6p:'Module 6A',m6:'Module 6B',mx:'Extension'};
+const DONE={m1:m1Done,m2:m2Done,m3:m3Done,m4:m4Done,m5:m5Done,m6p:m6pDone,m6:()=>!!(S.m6.sub&&S.m6.res),mx:mxDone};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],m6p:[m6p,m6pw],m6:[m6,m6w],mx:[mx,mxw]};
+const visMods=()=>MODS.filter(m=>m[0]!=='mx'||S.mode===45);
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m])=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${LBL[k]} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode===30?'30-min streamlined':'45-min plan'}</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSynthesis.cancel()}catch(e){}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.tip').forEach(x=>x.remove())});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();show(S.view,true)};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+
+/* ---------- printable lab report (shared) ---------- */
+const PRK='chem-student-info';
+function prInfo(){try{return JSON.parse(localStorage.getItem(PRK)||'{}')||{}}catch(e){return {}}}
+function prStore(o){try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}}
+function prOpen(){const p=document.getElementById('prPanel'),i=prInfo();p.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Print lab report</h3><button class="btn ghost sm" id="prClose">Cancel</button></div>
+ <p class="small">Fill in your information, then choose <b>Print</b>. To submit online, pick <b>Save as PDF</b> as the printer, then upload the file.</p>
+ <div class="fields"><label class="fld">Name<input id="prName" autocomplete="name" value="${esc(i.name||S.name||'')}"></label><label class="fld">Class / period<input id="prPeriod" value="${esc(i.period||'')}"></label><label class="fld">Teacher<input id="prTeacher" value="${esc(i.teacher||'')}"></label></div>
+ <label class="small"><input type="checkbox" id="prAll" ${i.all===false?'':'checked'}> Include every module page (uncheck for a one-page summary)</label>
+ <div class="row"><button class="btn" id="prGo">🖨 Print / Save as PDF</button><span class="small fb no" id="prMsg"></span></div>`;
+ p.hidden=false;document.getElementById('printBtn').setAttribute('aria-expanded','true');document.getElementById('prName').focus();
+ document.getElementById('prClose').onclick=prCloseP;document.getElementById('prGo').onclick=prGo}
+function prCloseP(){const p=document.getElementById('prPanel');p.hidden=true;document.getElementById('printBtn').setAttribute('aria-expanded','false')}
+function prBuild(o){const snap=JSON.stringify(S),vis=visMods(),L=['','Beginning','Developing','Approaching','Proficient'][S.level]||'';
+ const rows=vis.map(([k,t],i)=>`<tr><td>${k==='mx'?'Extension':'Module '+(i+1)}</td><td>${t}</td><td>${DONE[k]()?'✓ Complete':'Not yet'}</td></tr>`).join('');
+ const done=vis.filter(([k])=>k!=='mx'&&DONE[k]()).length,core=vis.filter(([k])=>k!=='mx').length;
+ let rep='';try{if(S.m6&&S.m6.sub&&typeof report==='function')rep=report()}catch(e){}
+ let body='';if(o.all){if(typeof printBody==='function'){try{body=printBody()}catch(e){body='<p>(Could not print the diagrams.)</p>'}}
+  else vis.forEach(([k,t],i)=>{try{body+=`<section class="pr-mod"><p class="pr-tag">${esc(document.title)} · ${k==='mx'?'Extension':'Module '+(i+1)}: ${esc(t)} · ${esc(o.name||'')}</p>${VIEWS[k][0]()}</section>`}catch(e){body+=`<section class="pr-mod"><p>(Could not print ${esc(t)}.)</p></section>`}})}
+ S=JSON.parse(snap);
+ const d=new Date(),date=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<div class="pr-cover"><p class="pr-tag">Regents Chemistry</p><h1>${esc(document.title)}: Lab Report</h1>
+ <table class="pr-info"><tr><th>Name</th><td>${esc(o.name)||'&nbsp;'}</td><th>Class / period</th><td>${esc(o.period)||'&nbsp;'}</td></tr><tr><th>Date</th><td>${date}</td><th>Teacher</th><td>${esc(o.teacher)||'&nbsp;'}</td></tr></table>
+ <p><b>Modules complete:</b> ${done} of ${core} · Level: ${L} · ${S.mode===30?'30-minute':'full-length'} plan</p>
+ <table class="pr-status"><thead><tr><th>#</th><th>Module</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+ <h2>Assessment results</h2>${rep?`<pre class="pr-rep">${esc(rep)}</pre>`:'<p>The final assessment has not been submitted yet.</p>'}
+ <p class="pr-sign">Student signature: ______________________________</p></div>${body}`}
+function prGo(){const name=document.getElementById('prName').value.trim(),period=document.getElementById('prPeriod').value.trim(),teacher=document.getElementById('prTeacher').value.trim(),all=document.getElementById('prAll').checked;
+ if(!name){document.getElementById('prMsg').textContent='Please enter your name first.';document.getElementById('prName').focus();return}
+ prStore({name,period,teacher,all});S.name=name;save();
+ let out=document.getElementById('printReport');if(!out){out=document.createElement('div');out.id='printReport';document.body.appendChild(out)}
+ out.innerHTML=prBuild({name,period,teacher,all});show(S.view,true);
+ const root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');if(prevTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);prCloseP();setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(!window.matchMedia||!matchMedia('print').matches)done()},500)},60)}
+document.getElementById('printBtn').onclick=()=>{const p=document.getElementById('prPanel');if(p.hidden)prOpen();else prCloseP()};
+})();
+</script>
+
+</body>
+</html>
