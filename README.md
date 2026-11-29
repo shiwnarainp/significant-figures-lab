@@ -1,4 +1,4 @@
-# Significant Figures Lab: Count, Calculate, and Round!
+# Significant Figures Lesson: Count, Calculate, and Round!
 
 An interactive 30–45 minute lab for 10th-grade New York State Regents Chemistry on significant figures, rounding, and reporting calculated answers with correct precision. Students click individual digits, round with a step-by-step simulator, and must pick the correct precision rule (decimal places for + and −, significant figures for × and ÷) before entering a final answer.
 

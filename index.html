@@ -6,13 +6,13 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Significant Figures Lab</title>
+<title>Significant Figures Lesson</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
 <style>
-/* Significant Figures Lab: module rail on top; large digit buttons (significant = solid fill + underline, not significant = dashed outline + dimmed: shape, not only color); exact decimal arithmetic; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+/* Significant Figures Lesson: module rail on top; large digit buttons (significant = solid fill + underline, not significant = dashed outline + dimmed: shape, not only color); exact decimal arithmetic; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
 :root{
   color-scheme:dark;
   --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
@@ -316,7 +316,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
 
 
 <header class="top"><div class="wrap">
-  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Measurement &amp; math · Interactive lab</p><h1>Significant Figures Lab</h1>
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Measurement &amp; math · Interactive lab</p><h1>Significant Figures Lesson</h1>
     <p class="sub">Count, calculate, and round!</p></div>
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + extension)</option></select>
@@ -731,7 +731,7 @@ function m6(){const st=S.m6,res=st.res,sub=st.sub;let lastPart='',h='';
  <div class="stack">${h}</div>${!sub?`<div class="row"><button class="btn" id="aSubmit">Submit answers</button><span class="fb no" id="aMsg"></span></div>`:''}
  ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
 function report(){const st=S.m6,res=st.res||[],c=res.filter(r=>r&&r.ok).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
- return `Significant Figures Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode===30?'30-minute':'45-minute'} · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery challenge: ${c}/12 (${Math.round(c/12*100)}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/12`:''}\n${Object.keys(PARTN).map(p=>{const ix=AQ.map((q,i)=>q.part===p?i:-1).filter(i=>i>=0);return `• ${PARTN[p]}: ${ix.filter(i=>res[i]&&res[i].ok).length}/${ix.length}`}).join('\n')}\nPrecision errors (right digits, wrong precision or not rounded): ${res.filter(r=>r&&(r.kind==='precision'||r.kind==='unrounded')).length}`}
+ return `Significant Figures Lesson: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode===30?'30-minute':'45-minute'} · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery challenge: ${c}/12 (${Math.round(c/12*100)}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/12`:''}\n${Object.keys(PARTN).map(p=>{const ix=AQ.map((q,i)=>q.part===p?i:-1).filter(i=>i>=0);return `• ${PARTN[p]}: ${ix.filter(i=>res[i]&&res[i].ok).length}/${ix.length}`}).join('\n')}\nPrecision errors (right digits, wrong precision or not rounded): ${res.filter(r=>r&&(r.kind==='precision'||r.kind==='unrounded')).length}`}
 function m6w(){const st=S.m6;$$('[data-aq]').forEach(i=>i.oninput=()=>{st.a[i.dataset.aq]=i.value;save()});
  const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const miss=AQ.map((q,i)=>st.a[i]==null||String(st.a[i]).trim()===''?i+1:null).filter(Boolean);if(miss.length){$('#aMsg').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}
   st.res=AQ.map((q,i)=>{const r=aGrade(i,st.a[i]);return {ok:r.ok,kind:r.kind||'',msg:r.msg||''}});if(st.first==null)st.first=st.res.filter(r=>r.ok).length;st.sub=true;save();show('m6',true)};
